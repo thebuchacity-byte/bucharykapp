@@ -1310,8 +1310,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     var cl=sa.close?sa.close.split('-').reverse().slice(0,2).join('.'):'';
     var body;
     if(sa.state==='drawn'&&sa.recipient) body='<div style="font-size:13px;font-weight:700;color:#8A6300">ВАШ ОТРИМУВАЧ</div><div style="font-size:22px;font-weight:800;margin:4px 0">'+esc(sa.recipient)+'</div><div class="hint" style="color:#4A4A4A">Подарунок '+esc(sa.budget||'')+'. Нікому не кажіть — це таємниця 🤫</div>';
-    else if(sa.registered) body='<div style="font-size:16px;font-weight:700">Ви в грі 🎅</div><div class="hint" style="color:#4A4A4A">Пари розподілимо після '+esc(cl)+'. Уже зареєструвалось: '+(sa.count||0)+'.</div>'+
-      (sa.preview?'<button class="btn" data-santaprev="1" style="margin-top:10px;width:100%">👀 Показати результат (тест)</button>':'');
+    else if(sa.registered) body='<div style="font-size:16px;font-weight:700">Ви в грі 🎅</div><div class="hint" style="color:#4A4A4A">Пари розподілимо після '+esc(cl)+'. Уже зареєструвалось: '+(sa.count||0)+'.</div>';
     else body='<div class="hint" style="color:#4A4A4A;margin-bottom:10px">Подарунок '+esc(sa.budget||'')+'. Реєстрація до '+esc(cl)+' включно.</div><button class="btn" data-santa="1" style="width:100%;background:#E0A800;border-color:#E0A800;color:#1F1F1F;font-weight:800">🎁 Беру участь</button>';
     return '<div id="santa-card" style="background:#FFF4D6;border:2px solid #E0A800;border-radius:16px;padding:16px;margin:0 0 14px;color:#1F1F1F">'+
       '<div style="font-size:12px;font-weight:800;color:#8A6300;letter-spacing:.04em;margin-bottom:6px">🎄 ТАЄМНИЙ САНТА</div>'+body+'</div>';
@@ -1457,7 +1456,6 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     else if(b.dataset.evprop){editForm(b.dataset.evprop,true);}
     else if(b.dataset.tkedit){taskEditForm(b.dataset.tkedit);}
     else if(b.dataset.santa){santaJoin(b);}
-    else if(b.dataset.santaprev){var c=document.getElementById('santa-card');if(c)c.outerHTML=santaCard({state:'drawn',recipient:'Ім\'я колеги (приклад)',budget:'до 500 грн'});}
     else if(b.dataset.tkact){taskActCal(b.dataset.tid,b.dataset.tkact,b);}
     else if(b.dataset.tksave){changeEvent({id:b.dataset.tksave,date:$('#f-date').value,time:$('#f-time').value},'/api/task/change');}
     else if(b.dataset.evpropsave){var pl2=$('#f-place');changeEvent({id:b.dataset.evpropsave,title:$('#f-title').value.trim(),date:$('#f-date').value,time:$('#f-time').value,place:pl2?pl2.value.trim():undefined},'/api/event/propose');}
