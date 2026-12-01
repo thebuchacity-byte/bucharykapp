@@ -205,7 +205,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       </div>
     </section>
     <section id="v-home" aria-label="Головна"><div class="tiles" id="home-tiles"></div><div id="home-quick"></div><div id="home-box"></div></section>
-    <section id="v-cal" aria-label="Календар" hidden><p class="note" id="msg-cal" hidden></p><div style="display:flex;flex-direction:column;gap:14px"><button class="btn pri addbtn" id="add-ev" data-add="event" hidden>＋ Нова подія</button><button class="btn pri addbtn" id="add-tk" data-add="task" hidden>＋ Нова задача</button><button class="btn addbtn" id="add-mt" data-add="meeting" hidden>🎥 Нова онлайн-зустріч</button><div id="cal" style="display:flex;flex-direction:column;gap:18px"></div><div class="chips" id="cproj"></div></div></section>
+    <section id="v-cal" aria-label="Календар" hidden><p class="note" id="msg-cal" hidden></p><div style="display:flex;flex-direction:column;gap:14px"><div class="seg" id="cmode" role="group" aria-label="Який календар"><button data-cmode="all" aria-pressed="true">Загальний календар</button><button data-cmode="cp" aria-pressed="false">📰 Контент-план</button></div><div id="cal-adds" style="display:flex;flex-direction:column;gap:14px"><button class="btn pri addbtn" id="add-ev" data-add="event" hidden>＋ Нова подія</button><button class="btn pri addbtn" id="add-tk" data-add="task" hidden>＋ Нова задача</button><button class="btn addbtn" id="add-mt" data-add="meeting" hidden>🎥 Нова онлайн-зустріч</button></div><button class="btn pri addbtn" id="add-cp" data-cpnew="1" hidden>＋ Публікація в контент-план</button><div id="cal" style="display:flex;flex-direction:column;gap:18px"></div><div class="chips" id="cproj"></div></div></section>
     <section id="v-team" aria-label="Команда" hidden><p class="note" id="msg-team" hidden></p><p class="hint" style="margin:0 2px 10px">з — відкриті задачі, п — найближчі події, де людина зайнята</p><div id="team" style="display:flex;flex-direction:column;gap:10px"></div></section>
     <section id="v-wk" aria-label="Проєкти" hidden><p class="note" id="msg-wk" hidden></p>
       <div style="display:flex;flex-direction:column;gap:14px">
@@ -276,7 +276,10 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       {date:iso(5),time:'14:30',title:'Виїзне інтервʼю, школа №4',place:'Буча',project:'Стаття'},
       {date:iso(5),time:'18:00',title:'Репетиція виступу',place:'Офіс',project:'Заходи'},
       {date:iso(8),time:'12:00',title:'Суботні фотки',place:'Чат медіа',project:'Усі'},
-      {date:iso(13),time:'10:00',title:'Круглий стіл: дезінформація',place:'Київ',project:'Дезінфо'}
+      {date:iso(13),time:'10:00',title:'Круглий стіл: дезінформація',place:'Київ',project:'Дезінфо'},
+      {id:'task-d1',task:true,task_edit:true,date:iso(6),time:'весь день',title:'Дедлайн: Стаття про дерево Олю',place:'',project:'Стаття',in_cp:true},
+      {id:'cp-1',cp:true,date:iso(7),time:'10:00',cp_time:'10:00',title:'Стаття про дерево Олю',project:'Стаття',place:'Сайт, Facebook',cp_src:'task',cp_by:'Вікторія'},
+      {id:'cp-2',cp:true,date:iso(9),time:'весь день',cp_time:'',title:'Рілс: зимова Буча',project:'Контент-план',place:'Instagram, TikTok',cp_src:'',cp_by:'Ольга'}
     ];
     D.tasks=[
       {id:'d1',mine:true,title:'Стаття про школу №4',assignee:'Марія Карпенко',deadline:iso(21),status:'work',project:'Стаття'},
@@ -352,15 +355,27 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   function fmtDue(iso,due){return fmtShort(iso)+(due?', '+due:'')}
   var MNAME=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
   function pad2(n){return ('0'+n).slice(-2)}
-  var PCOL={'Подкаст':'#7C4DFF','Дезінфо':'#D32F2F','Стаття':'#1E88E5','Заходи':'#2E9E5B','Реклама':'#F59E0B','Зустрічі':'#00A3A3','Усі':'#8A6F6B'},PPAL=['#E91E8C','#6D4C41','#3949AB','#00897B','#C0CA33','#FB8C00'];
+  var PCOL={'Подкаст':'#7C4DFF','Дезінфо':'#D32F2F','Стаття':'#1E88E5','Заходи':'#2E9E5B','Реклама':'#F59E0B','Зустрічі':'#00A3A3','Контент-план':'#0E7C86','Усі':'#8A6F6B'},PPAL=['#E91E8C','#6D4C41','#3949AB','#00897B','#C0CA33','#FB8C00'];
   function pcol(n){if(PCOL[n])return PCOL[n];var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return PCOL[n]=PPAL[h%PPAL.length]}
-  function evHtml(e){return '<div class="ev"><time>'+esc(e.time)+'</time><div><b>'+esc(e.title)+'</b><span class="tag" style="background:'+pcol(e.project)+'22;color:'+pcol(e.project)+'">'+esc(e.project)+'</span>'+(e.place?'<p>'+(/^https?:\/\//.test(e.place)?'<a href="'+esc(e.place)+'" target="_blank" rel="noopener">Відкрити Meet</a>':esc(e.place))+'</p>':'')+''+(e.can_edit&&e.id?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evedit="'+esc(e.id)+'">Змінити</button>':(e.id&&!e.task?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evprop="'+esc(e.id)+'">Запропонувати зміну</button>':(e.task&&(e.task_edit||e.task_manage||e.task_mine)?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-tkedit="'+esc(e.id)+'">Змінити задачу</button>':'')))+(e.id&&!e.task?'<div class="remind" style="margin-top:8px"><span class="hint">Нагадати в Telegram:</span> <button class="chip" data-rm="1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за добу</button> <button class="chip" data-rm="3,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за 3 дні і за добу</button> <button class="chip" data-rm="3,2,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">щодня за 3 дні до</button></div>':'')+'</div></div>'}
+  var CPC='#0E7C86';
+  function cpItemHtml(e){return '<div class="ev"><time>'+esc(e.time)+'</time><div><b>📰 '+esc(e.title)+'</b><span class="tag" style="background:'+CPC+'22;color:'+CPC+'">Контент-план</span>'+(e.project&&e.project!=='Контент-план'?'<span class="tag" style="background:'+pcol(e.project)+'22;color:'+pcol(e.project)+'">'+esc(e.project)+'</span>':'')+
+    (e.place?'<p>'+esc(e.place)+'</p>':'')+'<p class="hint" style="margin-top:2px">'+(e.cp_src==='task'?'З задачі':e.cp_src==='event'?'З події':'Додано вручну')+(e.cp_by?' · додав(ла) '+esc(e.cp_by):'')+'</p>'+
+    '<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-cpedit="'+esc(e.id)+'">Змінити</button></div></div>'}
+  function cpTag(e){
+    if(!e.id||/^gt-/.test(e.id)||e.project==='Зустрічі') return '';
+    if(e.in_cp) return '<p class="hint" style="margin-top:6px;color:'+CPC+'">📰 Є в контент-плані</p>';
+    return '<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-cpsrc="'+esc(e.id)+'">📰 У контент-план</button>'}
+  function evHtml(e){if(e.cp)return cpItemHtml(e);return '<div class="ev"><time>'+esc(e.time)+'</time><div><b>'+esc(e.title)+'</b><span class="tag" style="background:'+pcol(e.project)+'22;color:'+pcol(e.project)+'">'+esc(e.project)+'</span>'+(e.place?'<p>'+(/^https?:\/\//.test(e.place)?'<a href="'+esc(e.place)+'" target="_blank" rel="noopener">Відкрити Meet</a>':esc(e.place))+'</p>':'')+''+(e.can_edit&&e.id?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evedit="'+esc(e.id)+'">Змінити</button>':(e.id&&!e.task?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evprop="'+esc(e.id)+'">Запропонувати зміну</button>':(e.task&&(e.task_edit||e.task_manage||e.task_mine)?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-tkedit="'+esc(e.id)+'">Змінити задачу</button>':'')))+(e.id&&!e.task?'<div class="remind" style="margin-top:8px"><span class="hint">Нагадати в Telegram:</span> <button class="chip" data-rm="1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за добу</button> <button class="chip" data-rm="3,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за 3 дні і за добу</button> <button class="chip" data-rm="3,2,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">щодня за 3 дні до</button></div>':'')+cpTag(e)+'</div></div>'}
   function cal(){
     var now=new Date(); if(!st.cm) st.cm={y:now.getFullYear(),m:now.getMonth()};
-    var PR=['Усі'];D.events.forEach(function(e){if(e.project&&PR.indexOf(e.project)<0)PR.push(e.project)});
+    var CPM=st.cmode==='cp';
+    $$('#cmode button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.cmode==='cp')===CPM))});
+    $('#cal-adds').hidden=CPM;$('#add-cp').hidden=!CPM;
+    var SRC=D.events.filter(function(e){return CPM?e.cp:true});
+    var PR=['Усі'];SRC.forEach(function(e){if(e.project&&PR.indexOf(e.project)<0)PR.push(e.project)});
     if(PR.indexOf(st.cproj)<0) st.cproj='Усі';
     $('#cproj').innerHTML=PR.length>2?PR.map(function(p){return '<button class="chip" data-cp="'+esc(p)+'" aria-pressed="'+(p===st.cproj)+'"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:'+pcol(p)+'"></i>'+esc(p)+'</button>'}).join(''):'';
-    var evs=D.events.filter(function(e){return st.cproj==='Усі'||e.project===st.cproj});
+    var evs=SRC.filter(function(e){return st.cproj==='Усі'||e.project===st.cproj});
     var y=st.cm.y,m=st.cm.m,pre=y+'-'+pad2(m+1)+'-';
     var by={};evs.forEach(function(e){(by[e.date]=by[e.date]||[]).push(e)});
     var first=new Date(y,m,1),lead=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),todayIso=today();
@@ -368,14 +383,16 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach(function(w){h+='<div class="wd">'+w+'</div>'});
     for(var i=0;i<lead;i++) h+='<div></div>';
     for(var d=1;d<=dim;d++){
-      var iso=pre+pad2(d),dp=[];(by[iso]||[]).forEach(function(e){if(dp.indexOf(e.project)<0)dp.push(e.project)});
-      h+='<button data-cd="'+iso+'" aria-pressed="'+(st.csel===iso)+'" class="'+(iso===todayIso?'today':'')+'">'+d+'<span class="dots">'+dp.slice(0,4).map(function(p){return '<i style="background:'+pcol(p)+'"></i>'}).join('')+'</span></button>';
+      var iso=pre+pad2(d),dp=[];(by[iso]||[]).forEach(function(e){var k=e.cp?'#cp':e.project;if(dp.indexOf(k)<0)dp.push(k)});
+      h+='<button data-cd="'+iso+'" aria-pressed="'+(st.csel===iso)+'" class="'+(iso===todayIso?'today':'')+'">'+d+'<span class="dots">'+dp.slice(0,4).map(function(p){return '<i style="background:'+(p==='#cp'?CPC:pcol(p))+'"></i>'}).join('')+'</span></button>';
     }
     h+='</div>';
     var nowPre=now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-';
     var list=Object.keys(by).filter(function(k){return k.indexOf(pre)===0&&(st.csel?k===st.csel:(pre!==nowPre||k>=todayIso))}).sort();
     var total=0;list.forEach(function(k){total+=by[k].length});
-    h+='<p class="hint">'+(st.csel?fmtDay(st.csel)+': '+(total?total+' '+(total===1?'подія':'подій'):'подій немає')+'. Натисни день ще раз, щоб побачити весь місяць.':'Усі плани місяця: '+total+'. Натисни день, щоб відфільтрувати.')+'</p>';
+    var NW=CPM?['публікація','публікацій','публікацій немає','Публікацій у місяці']:['подія','подій','подій немає','Усі плани місяця'];
+    h+='<p class="hint">'+(st.csel?fmtDay(st.csel)+': '+(total?total+' '+(total===1?NW[0]:NW[1]):NW[2])+'. Натисни день ще раз, щоб побачити весь місяць.':NW[3]+': '+total+'. Натисни день, щоб відфільтрувати.')+'</p>';
+    if(CPM&&!total&&!st.csel) h+='<p class="hint">Тут лише те, що вийде на сайті й у соцмережах. Додати можна кнопкою вище, у формі нової задачі чи події, або кнопкою «📰 У контент-план» у загальному календарі.</p>';
     h+=list.map(function(k){return '<div class="day"><h2>'+fmtDay(k)+'</h2>'+by[k].map(evHtml).join('')+'</div>'}).join('');
     $('#cal').innerHTML=h;say('cal','');
   }
@@ -500,6 +517,54 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   var AD_PLACES=['Сайт','Facebook','Facebook Stories','Instagram','Instagram Stories','Threads','Telegram','TikTok'];
   function isAd(n){return /реклам/i.test(n||'')}
   function adToggle(){var on=isAd($('#f-proj').value);$('#f-adbox').hidden=!on;$('#f-place-l').textContent=on?'Інше місце (необовʼязково)':'Місце (необовʼязково)'}
+  function cpPlaces(){return D.cpPlaces||['Сайт','Facebook','Instagram','Telegram','Threads','TikTok','YouTube']}
+  function cpWhereChips(sel){sel=sel||[];return '<div class="chips" id="f-cpw">'+cpPlaces().map(function(x){return '<button type="button" class="chip" data-cpw="'+esc(x)+'" aria-pressed="'+(sel.indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join('')+'</div>'}
+  function cpWhere(){return Array.prototype.map.call(document.querySelectorAll('#f-cpw [data-cpw][aria-pressed="true"]'),function(x){return x.dataset.cpw}).join(', ')}
+  /* блок у формах задачі/події: дата публікації за замовчуванням = дата події / дедлайн, доки людина її не змінила */
+  function cpBlock(label){return '<div class="fld"><button type="button" class="chip" id="f-cpon" data-cpon="1" aria-pressed="false">📰 Додати в контент-план</button>'+
+    '<div id="f-cpbox" hidden style="margin-top:10px"><div class="two"><div class="fld"><label for="f-cpd">Дата публікації</label><input id="f-cpd" type="date"></div>'+
+    '<div class="fld"><label for="f-cpt">Час (необовʼязково)</label><input id="f-cpt" type="time"></div></div>'+
+    '<p class="hint">'+esc(label)+' Якщо публікація в інший день — просто змініть дату.</p>'+
+    '<div class="fld" style="margin-top:8px"><label>Де вийде (необовʼязково)</label>'+cpWhereChips()+'</div></div></div>'}
+  function cpBase(){var el=$('#f-dl')||$('#f-date');if(el&&el.value)return el.value;
+    var ev=$('#f-ev');if(ev&&FORM){var p=taskProj&&taskProj();var e=p&&p.events?p.events.filter(function(x){return x.id===ev.value})[0]:null;if(e)return e.date}
+    return today()}
+  function cpSync(){var d=$('#f-cpd');if(d&&!d.dataset.dirty)d.value=cpBase()}
+  function cpBody(body){var on=$('#f-cpon');if(!on||on.getAttribute('aria-pressed')!=='true')return;
+    body.cplan={on:true,date:($('#f-cpd')||{}).value||'',time:($('#f-cpt')||{}).value||'',where:cpWhere()}}
+  function cpFind(id){return D.events.filter(function(x){return x.id===id})[0]}
+  function cpForm(mode,id){
+    var e=mode==='edit'?cpFind(id):(mode==='src'?cpFind(id):null);
+    if(mode!=='new'&&!e)return;
+    var t=mode==='edit'?e.title:(e?e.title.replace(/^Дедлайн: /,''):''), d=e?e.date:today(), tm=mode==='edit'?(e.cp_time||''):'';
+    var w=mode==='edit'&&e.place?e.place.split(/,\s*/):[];
+    openSheet('<h3>'+(mode==='edit'?'Контент-план: змінити':'Нова публікація в контент-план')+'</h3>'+
+      (mode==='src'?'<p class="hint">'+(e.task?'Задача':'Подія')+': '+esc(e.title)+' · '+fmtShort(e.date)+'</p>':'')+
+      '<div class="fld"><label for="f-title">Що виходить</label><input id="f-title" type="text" maxlength="300" value="'+esc(t)+'" placeholder="Стаття про дерево"></div>'+
+      '<div class="two"><div class="fld"><label for="f-cpd">Дата публікації</label><input id="f-cpd" type="date" value="'+esc(d)+'"></div>'+
+      '<div class="fld"><label for="f-cpt">Час (необовʼязково)</label><input id="f-cpt" type="time" value="'+esc(tm)+'"></div></div>'+
+      '<div class="fld"><label>Де вийде (необовʼязково)</label>'+cpWhereChips(w)+'</div>'+
+      (mode==='edit'?'<p class="hint">Змінити може будь-хто з команди. Хто додав запис і виконавці задачі отримають повідомлення.</p>':'')+
+      '<p class="err" id="f-err" hidden></p><div class="acts"><button class="btn pri" id="f-ok" data-cpsave="'+esc(mode)+'" data-cpid="'+esc(id||'')+'">'+(mode==='edit'?'Зберегти':'Додати в контент-план')+'</button>'+
+      (mode==='edit'?'<button class="btn" style="color:#C8323C" data-cpdel="'+esc(id)+'">Прибрати з плану</button>':'')+'<button class="btn" data-sub="cancel">Закрити</button></div>');
+  }
+  function cpSave(mode,id,remove){
+    var body,url;
+    if(remove){body={id:id.replace(/^cp-/,''),action:'remove'};url='/api/cplan/change'}
+    else{var t=$('#f-title').value.trim(),d=$('#f-cpd').value;
+      if(!t||!d){ferr('Вкажіть назву й дату публікації.');return}
+      body={title:t,date:d,time:$('#f-cpt').value||'',where:cpWhere()};
+      if(mode==='edit'){body.id=id.replace(/^cp-/,'');url='/api/cplan/change'}
+      else{url='/api/cplan';if(mode==='src'){var e=cpFind(id);body.source=e.task?'task:'+id.replace(/^task-/,''):'event:'+id}}}
+    if(!LIVE){closeSheet();toast('Тестові дані: нічого не збережено.');return}
+    var ok=$('#f-ok');if(ok)ok.disabled=true;
+    fetch(API_BASE+url,{method:'POST',headers:{'X-Init-Data':INIT,'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json()}).then(function(r){
+        if(!r.ok){ferr(r.note||'Не вдалося зберегти.');if(ok)ok.disabled=false;return}
+        closeSheet();toast(r.note||'Готово');
+        api('/api/events').then(function(x){D.events=x.events;if(x.cp_places)D.cpPlaces=x.cp_places;cal()});
+      }).catch(function(){ferr('Не вдалося зберегти. Спробуйте ще раз.');if(ok)ok.disabled=false});
+  }
   function eventForm(){
     var ps=FORM.event_projects;
     openSheet('<h3>Нова подія</h3>'+
@@ -512,7 +577,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       '<div class="fld" style="margin-top:12px"><label for="f-amount">Вартість реклами, грн (необовʼязково)</label><input id="f-amount" type="text" inputmode="decimal" placeholder="1500"></div></div>'+
       '<div class="fld"><label for="f-place" id="f-place-l">Місце (необовʼязково)</label><input id="f-place" type="text" maxlength="200"></div>'+
       '<div class="fld" id="f-ntbox"><label>Кого сповістити</label><div class="chips" id="f-pp">'+whoChips(FORM.people.filter(function(m){return !/\(я\)$/.test(m.name)}),'pp')+'</div></div>'+
-      matBlock()+'<p class="hint">Подію буде додано в календар. Сповіщення отримають лише обрані люди.</p><p class="err" id="f-err" hidden></p>'+
+      cpBlock('За замовчуванням — дата події.')+matBlock()+'<p class="hint">Подію буде додано в календар. Сповіщення отримають лише обрані люди.</p><p class="err" id="f-err" hidden></p>'+
       '<div class="acts"><button class="btn pri" id="f-ok" data-sub="event">Додати в календар</button><button class="btn" data-sub="cancel">Скасувати</button></div>');
     $('#f-proj').addEventListener('change',function(){adToggle();asgToggle();ntSet()});adToggle();asgToggle();ntSet();
   }
@@ -587,7 +652,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
         opt('щотижня:пн','Щотижня: понеділок')+opt('щотижня:вт','Щотижня: вівторок')+opt('щотижня:ср','Щотижня: середа')+opt('щотижня:чт','Щотижня: четвер')+
         opt('щотижня:пт','Щотижня: п\'ятниця')+opt('щотижня:сб','Щотижня: субота')+opt('щотижня:нд','Щотижня: неділя')+'</select>'+
         '<div class="fld" id="f-untilbox" hidden><label for="f-until">До дати (необов\'язково)</label><input id="f-until" type="date"></div></div>'+
-      matBlock()+'<p class="hint">Кожен обраний отримає свою задачу й сповіщення в боті.</p><p class="err" id="f-err" hidden></p>'+
+      cpBlock('За замовчуванням — дата дедлайну.')+matBlock()+'<p class="hint">Кожен обраний отримає свою задачу й сповіщення в боті.</p><p class="err" id="f-err" hidden></p>'+
       '<div class="acts"><button class="btn pri" id="f-ok" data-sub="task">Поставити задачу</button><button class="btn" data-sub="cancel">Скасувати</button></div>');
     taskFields();
     var rsel=document.getElementById('f-rec');
@@ -629,6 +694,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       if(body.end_date&&body.end_date<body.date){ferr('Дата «до» не може бути раніше дати «з».');return}
       if((FORM.event_assignees||{})[body.project]){body.assignee_id=$('#f-asg').value||'none'}
       body.notify_ids=pickedIds('pp');
+      cpBody(body);
       url='/api/event';
     }else{
       var p=taskProj();
@@ -641,6 +707,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       body.desc=($('#f-desc')&&$('#f-desc').value.trim())||'';
       if(p.is_event){body.event_id=$('#f-ev').value; if(!body.event_id){ferr('Спочатку додайте захід у календар.');return}}
       else{body.deadline=$('#f-dl').value; if(!body.deadline){ferr('Вкажіть дедлайн.');return} if($('#f-due').value) body.due_time=$('#f-due').value;}
+      cpBody(body);
       url='/api/task';
     }
     ferr('');$('#f-ok').disabled=true;
@@ -650,7 +717,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
         .then(function(r){return r.json()}).then(function(r){
           if(!r.ok){ferr(r.note||'Не вдалося зберегти.');$('#f-ok').disabled=false;return}
           closeSheet();toast(r.note||'Готово');
-          api('/api/events').then(function(x){D.events=x.events;cal()});
+          api('/api/events').then(function(x){D.events=x.events;if(x.cp_places)D.cpPlaces=x.cp_places;cal()});
           api('/api/tasks').then(function(x){D.tasks=x.tasks;tasks()});
         }).catch(function(){ferr('Не вдалося зберегти. Спробуйте ще раз.');$('#f-ok').disabled=false});
     }).catch(function(e){ferr(e&&e.message?e.message:'Не вдалося підготувати матеріали.');$('#f-ok').disabled=false});
@@ -1389,6 +1456,14 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     else if(b.dataset.m){st.m=b.dataset.m;$$('#metric button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});stats();}
     else if(b.dataset.i!==undefined){st.net=+b.dataset.i;stats();}
     else if(b.dataset.p){st.proj=b.dataset.p;tasks();}
+    else if(b.dataset.cmode){st.cmode=b.dataset.cmode;st.cproj='Усі';st.csel='';cal();}
+    else if(b.dataset.cpnew){cpForm('new');}
+    else if(b.dataset.cpedit){cpForm('edit',b.dataset.cpedit);}
+    else if(b.dataset.cpsrc){cpForm('src',b.dataset.cpsrc);}
+    else if(b.dataset.cpsave){cpSave(b.dataset.cpsave,b.dataset.cpid);}
+    else if(b.dataset.cpdel){if(b.dataset.confirm==='1'){cpSave('edit',b.dataset.cpdel,true)}else{b.dataset.confirm='1';b.textContent='Точно прибрати? Ще раз';}}
+    else if(b.dataset.cpon){var on3=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on3));$('#f-cpbox').hidden=!on3;if(on3)cpSync();}
+    else if(b.dataset.cpw!==undefined){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));}
     else if(b.dataset.cp){st.cproj=b.dataset.cp;cal();}
     else if(b.dataset.cm){var mm=st.cm.m+ +b.dataset.cm,yy=st.cm.y;if(mm<0){mm=11;yy--}else if(mm>11){mm=0;yy++}st.cm={y:yy,m:mm};st.csel='';cal();}
     else if(b.dataset.cd){st.csel=st.csel===b.dataset.cd?'':b.dataset.cd;cal();}
@@ -1465,6 +1540,8 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     else if(b.dataset.sub){if(b.dataset.sub==='cancel')closeSheet();else submit(b.dataset.sub);}
   });
 
+  document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id)return;if(t.id==='f-cpd')t.dataset.dirty='1';else if(t.id==='f-dl'||t.id==='f-date')cpSync();});
+  document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='f-ev'||t.id==='f-proj'))setTimeout(cpSync,0);});
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.fsel){FS[t.dataset.fsel].m=t.value;if(t.dataset.fsel==='wk')works();else exps();}});
   $('#sheet').addEventListener('click',function(e){if(e.target===$('#sheet'))closeSheet()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
@@ -1477,7 +1554,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       $('#tab-grants').hidden=!me.grants;
       tilesBuild();
       if(me.shop_home) show('shop');
-      var jobs=[api('/api/events').then(function(r){D.events=r.events;cal()})];
+      var jobs=[api('/api/events').then(function(r){D.events=r.events;if(r.cp_places)D.cpPlaces=r.cp_places;cal()})];
       jobs.push(api('/api/works').then(function(r){D.wk=r;works();if(!r.viewer){$('#tab-wk').hidden=true}}));
       $('#home-box').innerHTML='<p class="note">Завантажую головну…</p>';
       api('/api/home').then(function(r){homeRender(r)}).catch(function(){
