@@ -279,6 +279,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
       {date:iso(13),time:'10:00',title:'Круглий стіл: дезінформація',place:'Київ',project:'Дезінфо'},
       {id:'task-d1',task:true,task_edit:true,date:iso(6),time:'весь день',title:'Дедлайн: Стаття про дерево Олю',place:'',project:'Стаття',in_cp:true},
       {id:'cp-1',cp:true,date:iso(7),time:'10:00',cp_time:'10:00',title:'Стаття про дерево Олю',project:'Стаття',place:'Сайт, Facebook',cp_src:'task',cp_by:'Вікторія'},
+      {id:'ad-1',cp_ad:true,date:iso(9),time:'18:00',title:'Реклама: кав\'ярня «Зерно», допис',place:'Instagram',project:'Реклама',can_edit:true},
       {id:'cp-2',cp:true,date:iso(9),time:'весь день',cp_time:'',title:'Рілс: зимова Буча',project:'Контент-план',place:'Instagram, TikTok',cp_src:'',cp_by:'Ольга'}
     ];
     D.tasks=[
@@ -363,6 +364,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     '<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-cpedit="'+esc(e.id)+'">Змінити</button></div></div>'}
   function cpTag(e){
     if(!e.id||/^gt-/.test(e.id)||e.project==='Зустрічі') return '';
+    if(e.cp_ad) return '<p class="hint" style="margin-top:6px;color:'+CPC+'">📰 Реклама — автоматично в контент-плані</p>';
     if(e.in_cp) return '<p class="hint" style="margin-top:6px;color:'+CPC+'">📰 Є в контент-плані</p>';
     return '<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-cpsrc="'+esc(e.id)+'">📰 У контент-план</button>'}
   function evHtml(e){if(e.cp)return cpItemHtml(e);return '<div class="ev"><time>'+esc(e.time)+'</time><div><b>'+esc(e.title)+'</b><span class="tag" style="background:'+pcol(e.project)+'22;color:'+pcol(e.project)+'">'+esc(e.project)+'</span>'+(e.place?'<p>'+(/^https?:\/\//.test(e.place)?'<a href="'+esc(e.place)+'" target="_blank" rel="noopener">Відкрити Meet</a>':esc(e.place))+'</p>':'')+''+(e.can_edit&&e.id?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evedit="'+esc(e.id)+'">Змінити</button>':(e.id&&!e.task?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-evprop="'+esc(e.id)+'">Запропонувати зміну</button>':(e.task&&(e.task_edit||e.task_manage||e.task_mine)?'<button class="btn" style="margin-top:8px;padding:6px 12px;font-size:13px" data-tkedit="'+esc(e.id)+'">Змінити задачу</button>':'')))+(e.id&&!e.task?'<div class="remind" style="margin-top:8px"><span class="hint">Нагадати в Telegram:</span> <button class="chip" data-rm="1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за добу</button> <button class="chip" data-rm="3,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">за 3 дні і за добу</button> <button class="chip" data-rm="3,2,1" data-rid="'+esc(e.id)+'" data-rdate="'+esc(e.date)+'">щодня за 3 дні до</button></div>':'')+cpTag(e)+'</div></div>'}
@@ -371,7 +373,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     var CPM=st.cmode==='cp';
     $$('#cmode button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.cmode==='cp')===CPM))});
     $('#cal-adds').hidden=CPM;$('#add-cp').hidden=!CPM;
-    var SRC=D.events.filter(function(e){return CPM?e.cp:true});
+    var SRC=D.events.filter(function(e){return CPM?(e.cp||e.cp_ad):true});
     var PR=['Усі'];SRC.forEach(function(e){if(e.project&&PR.indexOf(e.project)<0)PR.push(e.project)});
     if(PR.indexOf(st.cproj)<0) st.cproj='Усі';
     $('#cproj').innerHTML=PR.length>2?PR.map(function(p){return '<button class="chip" data-cp="'+esc(p)+'" aria-pressed="'+(p===st.cproj)+'"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:'+pcol(p)+'"></i>'+esc(p)+'</button>'}).join(''):'';
