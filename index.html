@@ -132,6 +132,12 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .ck-card span{color:var(--muted);font-size:13px}
 .ck-back{background:none;border:0;color:var(--accent);font:inherit;padding:6px 0;cursor:pointer}
 .ck-sec{margin:18px 0 6px;font-size:15px}
+.ck-note{margin:4px 0 8px;font-size:14px;color:var(--muted);line-height:1.45}
+.ck-quote{margin:8px 0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45}
+.ck-quote small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.ck-tbl{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:13px}
+.ck-tbl td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top;line-height:1.4}
+.ck-tbl td:first-child{font-weight:600;width:38%}
 .ck-item{display:flex;gap:10px;align-items:flex-start;width:100%;margin:4px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ck-item[aria-checked="true"]{opacity:.65}
 .ck-item[aria-checked="true"] span:last-child{text-decoration:line-through}
@@ -1339,10 +1345,15 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     var html='<button class="ck-back" data-ckback="1">← Усі чек-листи</button><h2>'+esc(L.name)+'</h2>';
     L.sections.forEach(function(s){
       html+='<h3 class="ck-sec">'+esc(s.title)+'</h3>';
+      (s.note||[]).forEach(function(n){html+='<p class="ck-note">'+esc(n)+'</p>'});
+      if(s.table) html+='<table class="ck-tbl"><tbody>'+s.table.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</tbody></table>';
+      var qh=s.quote?'<div class="ck-quote">'+(s.quote_label?'<small>'+esc(s.quote_label)+'</small>':'')+esc(s.quote)+
+        (s.copy?'<div style="margin-top:8px"><button class="btn" style="padding:6px 12px;font-size:13px" data-ckcopy="'+esc(s.quote)+'">Скопіювати</button></div>':'')+'</div>':'';
       s.items.forEach(function(it){
         total++; var on=!!set[it.id]; if(on) dn++;
         html+='<button class="ck-item" role="checkbox" aria-checked="'+on+'" data-ckkey="'+esc(L.key)+'" data-ckid="'+esc(it.id)+'"><span class="ck-box">'+(on?'✓':'')+'</span><span>'+esc(it.text)+'</span></button>';
       });
+      html+=qh;
     });
     html+='<p class="note">Виконано '+dn+' з '+total+'</p><div class="acts"><button class="btn" data-ckreset="'+esc(L.key)+'">Скинути чек-лист</button></div>';
     box.innerHTML=html;
@@ -1455,6 +1466,8 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
     else if(b.dataset.ckback!==undefined){CK.open='';ckRender();window.scrollTo(0,0)}
     else if(b.dataset.ckkey){ckToggle(b.dataset.ckkey,b.dataset.ckid,b.getAttribute('aria-checked')!=='true')}
     else if(b.dataset.ckreset){ckReset(b.dataset.ckreset)}
+    else if(b.dataset.ckcopy){var tx=b.dataset.ckcopy;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){toast('Скопійовано')})
+      .catch(function(){var ta=document.createElement('textarea');ta.value=tx;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Скопійовано')}catch(e){toast('Не вдалося скопіювати')}ta.remove()})}
     else if(b.dataset.m){st.m=b.dataset.m;$$('#metric button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});stats();}
     else if(b.dataset.i!==undefined){st.net=+b.dataset.i;stats();}
     else if(b.dataset.p){st.proj=b.dataset.p;tasks();}
