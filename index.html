@@ -243,6 +243,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .wk-t.deleted{opacity:.55;border-left-color:var(--line)}
 .wk-t.deleted b{text-decoration:line-through;font-weight:400}
 .wk-delt{color:var(--muted);font-size:12px;margin-top:2px}
+.wk-abs-on{font-size:11px;color:var(--accent);opacity:.8;padding:0 4px}
 .wk-abs{border:1px solid var(--line);background:none;color:var(--muted);font:500 11px var(--font);padding:3px 9px;border-radius:999px;cursor:pointer;min-height:22px;opacity:.75}
 .wk-abs[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .wk-t.absent{border-left-color:var(--accent);border-left-style:dotted}
@@ -1644,9 +1645,11 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     if(t.edit&&(t.mine||WK.editAll)){
       acts='<span class="wk-dots" role="group" aria-label="Статус">'+
         (t.plan?['done','fail']:['work','done','fail']).map(function(s){return '<button class="wk-dot '+s+'" data-wps="'+s+'" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status===s||(s==='work'&&t.status==='check'))+'" title="'+WK_ST[s]+'" aria-label="'+WK_ST[s]+'"></button>'}).join('')+
-        (t.plan?'<button class="wk-abs" data-wps="absent" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status==='absent')+'">Відсутність</button>':'')+'</span>';
+        (t.status==='absent'?'<span class="wk-abs-on">Відсутність</span>':'')+'</span>';
     }
-    if(t.change&&!t.carry&&mineOr()){
+    if(t.plan&&t.edit&&(t.mine||WK.editAll)){
+      acts+='<span class="wk-tools"><button class="wk-ico" data-wpabs="'+esc(t.id)+'" title="Змінити" aria-label="Відсутність на планірці">'+ICO_PEN+'</button></span>';
+    } else if(t.change&&!t.carry&&mineOr()){
       acts+='<span class="wk-tools">'+(t.plan?'':'<button class="wk-ico" data-wpedit="'+esc(t.id)+'" title="Змінити" aria-label="Змінити задачу">'+ICO_PEN+'</button>'+
         '<button class="wk-ico" data-wpdel="'+esc(t.id)+'" title="Видалити" aria-label="Видалити задачу">'+ICO_BIN+'</button>')+'</span>';
     }
@@ -1749,6 +1752,11 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     b.disabled=true;
     wkPost('/api/week/edit',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}apply();toast(r.note||'Збережено')}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
   }
+  function wkAbs(id){
+    var t=wkFind(id);if(!t)return;var on=t.status==='absent';
+    openSheet('<h2>'+esc(t.title)+'</h2><p class="hint">'+(on?'Позначено відсутність. Її можна зняти: тоді планірка знову стане запланованою.':'Якщо людина екстрено не змогла бути на планірці, позначте відсутність. Така планірка не червоніє.')+'</p>'+
+      '<div class="acts"><button class="btn pri" data-wps="'+(on?'plan':'absent')+'" data-id="'+esc(id)+'" data-close="1">'+(on?'Зняти відсутність':'Позначити відсутність')+'</button><button class="btn" data-sub="cancel">Скасувати</button></div>');
+  }
   function wkDel(id,restore,b){
     var t=wkFind(id);if(!t)return;
     var old=t.status;t.status=restore?'plan':'deleted';wkRender();
@@ -1797,7 +1805,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.wpfs){WK.fs=ds.wpfs;wkRender()}
     else if(ds.wpadd){wkForm()}
     else if(ds.wpsave){wkSave(b)}
-    else if(ds.wps){wkStatus(ds.id,ds.wps,b)}
+    else if(ds.wps){if(ds.close)closeSheet();wkStatus(ds.id,ds.wps,b)}
+    else if(ds.wpabs){wkAbs(ds.wpabs)}
     else if(ds.wpcopy){wkCopy(ds.wpcopy,b)}
     else if(ds.wpdel){wkDel(ds.wpdel,false,b)}
     else if(ds.wprestore){wkDel(ds.wprestore,true,b)}
