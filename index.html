@@ -1620,7 +1620,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   }
   function wkTask(t,d){
     var cur=d.cur, past=d.week<cur, cc=t.copy_count||0;
-    var tags=(t.carry?'<span class="tag wk-carry">з тижня '+esc(t.from_label||'')+'</span>':'')+(t.plan?'':'<span class="tag">'+esc(t.project)+'</span>')+(cc?'<span class="tag wk-again'+(cc>=2?' hot':'')+'">тиждень '+(cc+1)+'</span>':'')+(t.late?'<span class="tag wk-late">незапланована</span>':'');
+    var tags=(t.carry?'<span class="tag wk-carry">з тижня '+esc(t.from_label||'')+'</span>':'')+(t.plan?'':'<span class="tag">'+esc(t.project)+'</span>')+(cc?'<span class="tag wk-again'+(cc>=2?' hot':'')+'">тиждень '+(cc+1)+'</span>':'');
     var acts='';
     if(t.edit){
       acts='<span class="wk-dots" role="group" aria-label="Статус">'+
