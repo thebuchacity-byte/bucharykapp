@@ -1641,8 +1641,9 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     if(WK.mode==='stats') return wkStatsLoad();
     if(WK.mode==='month') return wkMonthLoad();
     if(!LIVE){WK.data=wkDemo(WK.w);wkRender();return}
-    $('#week').innerHTML='<p class="note">Завантажую тиждень…</p>';
-    api('/api/week?w='+WK.w).then(function(r){WK.data=r;wkRender();if(WK.wantAdd){WK.wantAdd=false;wkForm()}}).catch(function(){$('#week').innerHTML='<p class="note">Тиждень не завантажився. Спробуйте ще раз.</p>'});
+    var wp='/api/week?w='+WK.w, had=!!cget(wp);
+    if(!had) $('#week').innerHTML='<p class="note">Завантажую тиждень…</p>';
+    swr(wp,function(r,c){WK.data=r;wkRender();if(!c&&WK.wantAdd){WK.wantAdd=false;wkForm()}}).catch(function(){if(!had)$('#week').innerHTML='<p class="note">Тиждень не завантажився. Спробуйте ще раз.</p>'});
   }
   function wkMonthLoad(){
     var p=WK.w.split('-'),key=p[0]+'-'+p[1];
@@ -2017,33 +2018,57 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       var b=$('#lg-btn');b.innerHTML='';b.appendChild(sc);
     }).catch(function(){$('#lg-btn').innerHTML='<p class="err">Не вдалося звʼязатися з ботом. Оновіть сторінку.</p>'});
   }
-  function webLogout(){webSet('');location.reload()}
+  function webLogout(){cclear();webSet('');location.reload()}
   if(WEB){var lo=document.createElement('button');lo.className='logout';lo.type='button';lo.textContent='Вийти';lo.addEventListener('click',webLogout);$('header').appendChild(lo)}
+  /* Швидкий старт: показуємо дані з минулого відкриття одразу, а свіжі підтягуємо у фоні (окремо для кожного користувача). */
+  var UID=(function(){try{if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)return String(tg.initDataUnsafe.user.id)}catch(e){}if(WEB)return INIT.split('.')[1]||'';return ''})();
+  function ckey(p){return 'bc1:'+UID+':'+p}
+  function cget(p){if(!UID)return null;try{var v=localStorage.getItem(ckey(p));return v?JSON.parse(v):null}catch(e){return null}}
+  function cset(p,v){if(!UID)return;try{localStorage.setItem(ckey(p),JSON.stringify(v))}catch(e){}}
+  function cclear(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('bc1:'+UID+':')===0)localStorage.removeItem(k)})}catch(e){}}
+  function swr(p,fn){var c=cget(p);if(c){try{fn(c,true)}catch(e){}}return api(p).then(function(r){cset(p,r);fn(r,false);return r})}
+  function applyMe(me){
+    D.me=me;document.body.classList.toggle('ceo',!!me.ceo_home);$('#add-ev').hidden=!me.can_event;$('#add-mt').hidden=!me.can_meeting;$('#add-tk').hidden=!me.can_task;
+    $('#tab-stats').hidden=!me.stats;
+    $('#tab-grants').hidden=!me.grants;
+    tilesBuild();
+  }
+  function loadAll(me,cached){
+    var jobs=[swr('/api/events',function(r){D.events=r.events;if(r.cp_places)D.cpPlaces=r.cp_places;cal()})];
+    jobs.push(swr('/api/works',function(r){D.wk=r;works();$('#tab-wk').hidden=!r.viewer}));
+    if(!cget('/api/home')) $('#home-box').innerHTML='<p class="note">Завантажую головну…</p>';
+    swr('/api/home',function(r){homeRender(r)}).catch(function(){
+      if(!cget('/api/home')) $('#home-box').innerHTML='<p class="note">Головна не завантажилась. Закрийте застосунок і відкрийте знову.</p>';
+    });
+    jobs.push(swr('/api/expenses',function(r){D.exp=r;exps()}));
+    jobs.push(swr('/api/shop',function(r){D.shop=r;shopRender();$('#tab-shop').hidden=false}).catch(function(){$('#tab-shop').hidden=true}));
+    jobs.push(swr('/api/team',function(r){D.team=r.members;team()}));
+    if(me.stats) jobs.push(swr('/api/stats?months=12',function(r){D.labels=r.labels;D.nets=r.nets;stats()}));
+    return Promise.all(jobs).then(tilesBuild).catch(function(e){
+      if(e&&e.code===403){cclear();bootFail(e);return}
+      if(cached) toast('Не вдалося оновити дані, показано збережені'); else bootFail(e);
+    });
+  }
+  function bootFail(e){
+    var t=e&&e.code===403?'Цей застосунок лише для команди Thebuchacity. Попросіть додати ваш Telegram ID у таблицю.':'Не вдалося завантажити дані. Закрийте застосунок і відкрийте знову.';
+    ['stats','cal','team','exp','wk'].forEach(function(n){say(n,t)});
+  }
   function boot(){
     if(NEED_LOGIN){loginScreen('');return}
     if(!LIVE){demo();homeRender(HOME_DEMO);$('#add-ev').hidden=false;$('#add-mt').hidden=false;$('#add-tk').hidden=false;D.wk={viewer:true,projects:['Стаття','Подкаст'],types:['Інтерв\'ю','Стаття','Репортаж','Вертикальне відео','Відео на YouTube'],items:[{id:'w1',date:'2026-10-11',uid:3,name:'Ольга Присяжна',project:'Стаття',type:'Репортаж',title:'Форум у Бучі'},{id:'w2',date:'2026-10-09',uid:3,name:'Ольга Присяжна',project:'Стаття',type:'Інтерв\'ю',title:''},{id:'w3',date:'2026-10-10',uid:2,name:'Марія Карпенко',project:'Стаття',type:'Відео на YouTube',title:'Як живе місто'}]};D.exp={owner:true,items:[{id:'x1',date:'2026-10-10 12:00',uid:2,name:'Марія Карпенко',title:'Оренда студії',amount:1500,paid:false},{id:'x2',date:'2026-10-09 15:00',uid:2,name:'Марія Карпенко',title:'Таксі на зйомку',amount:240,paid:true},{id:'x3',date:'2026-10-11 10:00',uid:1,name:'Богдан Макаренко',title:'Карта пам’яті',amount:890,paid:false}]};stats();cal();tasks();team();exps();works();return}
+    var cm=cget('/api/me');
+    if(cm){
+      applyMe(cm);if(cm.shop_home) show('shop');
+      loadAll(cm,true);
+      api('/api/me').then(function(me){cset('/api/me',me);applyMe(me)}).catch(function(e){if(e&&e.code===403){cclear();bootFail(e)}});
+      return;
+    }
     say('cal','Завантажую…');
     api('/api/me').then(function(me){
-      D.me=me;document.body.classList.toggle('ceo',!!me.ceo_home);$('#add-ev').hidden=!me.can_event;$('#add-mt').hidden=!me.can_meeting;$('#add-tk').hidden=!me.can_task;
-      if(!me.stats){$('#tab-stats').hidden=true}
-      $('#tab-grants').hidden=!me.grants;
-      tilesBuild();
+      cset('/api/me',me);applyMe(me);
       if(me.shop_home) show('shop');
-      var jobs=[api('/api/events').then(function(r){D.events=r.events;if(r.cp_places)D.cpPlaces=r.cp_places;cal()})];
-      jobs.push(api('/api/works').then(function(r){D.wk=r;works();if(!r.viewer){$('#tab-wk').hidden=true}}));
-      $('#home-box').innerHTML='<p class="note">Завантажую головну…</p>';
-      api('/api/home').then(function(r){homeRender(r)}).catch(function(){
-        $('#home-box').innerHTML='<p class="note">Головна не завантажилась. Закрийте застосунок і відкрийте знову.</p>';
-      });
-      jobs.push(api('/api/expenses').then(function(r){D.exp=r;exps()}));
-      jobs.push(api('/api/shop').then(function(r){D.shop=r;shopRender()}).catch(function(){$('#tab-shop').hidden=true}));
-      jobs.push(api('/api/team').then(function(r){D.team=r.members;team()}));
-      if(me.stats) jobs.push(api('/api/stats?months=12').then(function(r){D.labels=r.labels;D.nets=r.nets;stats()}));
-      return Promise.all(jobs).then(tilesBuild);
-    }).catch(function(e){
-      var t=e&&e.code===403?'Цей застосунок лише для команди Thebuchacity. Попросіть додати ваш Telegram ID у таблицю.':'Не вдалося завантажити дані. Закрийте застосунок і відкрийте знову.';
-      ['stats','cal','team','exp','wk'].forEach(function(n){say(n,t)});
-    });
+      return loadAll(me,false);
+    }).catch(bootFail);
   }
   tilesBuild();
   boot();
