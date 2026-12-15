@@ -226,6 +226,9 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .tag.wk-flex{background:var(--line);color:var(--muted)}
 .tag.wk-proj{background:transparent;border:1px solid var(--line);color:var(--muted);opacity:.7}
 .wk-edtog[aria-pressed="true"]{background:var(--accent-soft)}
+.wk-mgr{display:flex;gap:8px;flex-wrap:wrap}
+.wk-short{display:none}
+@media (max-width:600px){.wk-long{display:none}.wk-short{display:inline}.wk .chips .chip{font-size:12px;padding:6px 10px}.wk .chips{gap:6px;flex-wrap:nowrap}.wk-mgr{flex-wrap:nowrap}.wk-mgr .btn{flex:1;font-size:12px;padding:6px 8px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 .tag.wk-asg{background:transparent;border:1px solid var(--line);color:var(--muted)}
 .tag.wk-od{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .tag.wk-mv{background:transparent;color:var(--muted)}
@@ -1694,7 +1697,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   }
   function wkFilter(d){
     var ppl=d.people.filter(function(p){return WK.who==='all'?true:WK.who==='me'?p.id===d.me:String(p.id)===String(WK.who)});
-    var ok=function(t){return WK.fs==='all'||(WK.fs==='work'?(t.status==='work'||t.status==='check'):t.status===WK.fs)};
+    var ok=function(t){return WK.fs==='all'||(WK.fs==='work'?(t.status==='work'||t.status==='check'):WK.fs==='fail'?['done','absent','deleted'].indexOf(t.status)<0:t.status===WK.fs)};
     var last=function(a){return a.map(function(t,i){return [t,i]}).sort(function(x,y){return ((x[0].status==='done')-(y[0].status==='done'))||(x[1]-y[1])}).map(function(x){return x[0]})};
     return ppl.map(function(p){
       var live=p.tasks.filter(function(t){return t.status!=='deleted'});
@@ -1746,7 +1749,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     h=modeSeg+'<div class="mh"><button data-wpw="'+d.prev+'" aria-label="Попередній тиждень">‹</button><b>Тиждень · '+esc(d.label)+'</b><button data-wpw="'+d.next+'" aria-label="Наступний тиждень">›</button></div>'+
       (d.week!==d.cur?'<button class="lnk" data-wpw="'+d.cur+'">До поточного тижня</button>':'')+
       wkFilters(d)+
-      '<div class="acts" style="margin-top:0">'+(canAdd?'<button class="btn pri addbtn" data-wpadd="1">＋ Задача на тиждень</button>':'')+(d.manager?'<button class="btn wk-edtog" data-wpedall="1" aria-pressed="'+!!WK.editAll+'">'+(WK.editAll?'✓ Редагування команди увімкнено':'Редагувати задачі команди')+'</button><button class="btn" data-wpexport="'+d.week+'">Вивантажити в таблицю</button>':'')+'</div>'+
+      '<div class="acts" style="margin-top:0">'+(canAdd?'<button class="btn pri addbtn" data-wpadd="1">＋ Задача на тиждень</button>':'')+'</div>'+(d.manager?'<div class="wk-mgr"><button class="btn wk-edtog" data-wpedall="1" aria-pressed="'+!!WK.editAll+'">'+(WK.editAll?'✓ Редагування увімкнено':'Редагувати<span class="wk-long"> задачі команди</span>')+'</button><button class="btn" data-wpexport="'+d.week+'"><span class="wk-long">Вивантажити в таблицю</span><span class="wk-short">У таблицю</span></button></div>':'')+
       (d.week<d.cur?'<p class="hint">Тиждень завершено: незапочате лишається червоним тут, його можна скопіювати на поточний тиждень. Жовті задачі тягнуться в поточний тиждень самі.</p>':'')+
       '<div class="wk-grid">'+wkPeople(d)+'</div>';
     box.innerHTML=h;
@@ -1830,8 +1833,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   }
   function wkExport(w,b){
     if(!LIVE){toast('У тестовому режимі таблиця не оновлюється');return}
-    b.disabled=true;b.textContent='Вивантажую…';
-    wkPost('/api/week/export',{week:w}).then(function(r){b.disabled=false;b.textContent='Вивантажити в таблицю';toast(r.note||(r.ok?'Готово':'Не вдалося'));if(r.ok&&r.url){try{(tg&&tg.openLink)?tg.openLink(r.url):window.open(r.url,'_blank')}catch(e){}}}).catch(function(){b.disabled=false;b.textContent='Вивантажити в таблицю';toast('Немає звʼязку')});
+    var html=b.innerHTML;b.disabled=true;b.textContent='Вивантажую…';
+    wkPost('/api/week/export',{week:w}).then(function(r){b.disabled=false;b.innerHTML=html;toast(r.note||(r.ok?'Готово':'Не вдалося'));if(r.ok&&r.url){try{(tg&&tg.openLink)?tg.openLink(r.url):window.open(r.url,'_blank')}catch(e){}}}).catch(function(){b.disabled=false;b.innerHTML=html;toast('Немає звʼязку')});
   }
   document.addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b)return;
