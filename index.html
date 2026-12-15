@@ -1758,7 +1758,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkForm(){
     var d=WK.data;if(!d)return;
     var fri=wkAdd(d.week,4),sun=wkAdd(d.week,6);
-    var who=d.manager?'<div class="fld"><label for="wf-who">Виконавець</label><select id="wf-who">'+d.people.map(function(p){return '<option value="'+p.id+'"'+(p.id===d.me?' selected':'')+'>'+esc(p.name)+(p.id===d.me?' (я)':'')+'</option>'}).join('')+'</select></div>':'';
+    var who=d.manager?'<div class="fld"><label>Кому задача (можна кілька)</label><div class="chips wk-tags">'+d.people.map(function(p){return '<button type="button" class="chip" data-wpwhoa="'+p.id+'" aria-pressed="'+(p.id===d.me)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.'+(p.id===d.me?' (я)':'')+'</button>'}).join('')+'</div></div>':'';
     openSheet('<h2>Задача на тиждень · '+esc(d.label)+'</h2><div class="form">'+
       '<div class="fld"><label for="wf-t">Що зробити</label><input id="wf-t" type="text" maxlength="300" placeholder="Наприклад: звіт для Норвегії"></div>'+
       '<div class="fld"><label for="wf-p">Проєкт (необовʼязково)</label><input id="wf-p" type="text" maxlength="80" list="wk-projs" placeholder="Без проєкту" autocomplete="off"><datalist id="wk-projs">'+d.projects.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div>'+
@@ -1807,8 +1807,10 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkSave(b){
     var d=WK.data,t=($('#wf-t').value||'').trim(),err=$('#wf-err');
     if(!t){err.textContent='Напишіть, що зробити.';err.hidden=false;return}
-    var body={title:t,project:($('#wf-p').value||'').trim(),deadline:$('#wf-d').value,week:d.week,assignee:$('#wf-who')?+$('#wf-who').value:0,desc:($('#wf-x').value||'').trim(),tags:wkTagsVal()};
-    if(!LIVE){var me=d.people.filter(function(p){return p.id===(body.assignee||d.me)})[0];if(me)me.tasks.push({id:'n'+Date.now(),title:t,project:body.project||'Без проєкту',status:'plan',deadline:body.deadline,desc:body.desc,tags:body.tags,copy_count:0,mine:true,edit:true,own:true,change:true});closeSheet();wkRender();toast('Додано в тиждень');return}
+    var asg=$$('#box [data-wpwhoa]').filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return +x.dataset.wpwhoa});
+    if(d.manager&&!asg.length){err.textContent='Оберіть, кому задача.';err.hidden=false;return}
+    var body={title:t,project:($('#wf-p').value||'').trim(),deadline:$('#wf-d').value,week:d.week,assignees:asg,desc:($('#wf-x').value||'').trim(),tags:wkTagsVal()};
+    if(!LIVE){(asg.length?asg:[d.me]).forEach(function(aid){var me=d.people.filter(function(p){return p.id===aid})[0];if(me)me.tasks.push({id:'n'+Date.now(),title:t,project:body.project||'Без проєкту',status:'plan',deadline:body.deadline,desc:body.desc,tags:body.tags,copy_count:0,mine:aid===d.me,edit:true,own:true,change:true})});closeSheet();wkRender();toast('Додано в тиждень');return}
     b.disabled=true;
     wkPost('/api/week/add',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}closeSheet();toast(r.note||'Додано');wkLoad()}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
   }
@@ -1850,6 +1852,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.wps){if(ds.close)closeSheet();wkStatus(ds.id,ds.wps,b)}
     else if(ds.wpabs){wkAbs(ds.wpabs)}
     else if(ds.wpcopy){wkCopy(ds.wpcopy,b)}
+    else if(ds.wpwhoa){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')}
     else if(ds.wptag){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')}
     else if(ds.wptog){WK.openT[ds.wptog]=!WK.openT[ds.wptog];wkRender()}
     else if(ds.wpdel){wkDel(ds.wpdel,false,b)}
