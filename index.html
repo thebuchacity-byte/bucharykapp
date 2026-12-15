@@ -232,7 +232,11 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .wk .chip[data-wpfs="work"][aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#000}
 .wk .chip[data-wpfs="done"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#000}
 .wk .chip[data-wpfs="fail"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#000}
-.wk-dots{display:flex;gap:6px;flex:none}
+.wk-dots{display:flex;gap:6px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.wk-abs{border:1px solid var(--line);background:none;color:var(--muted);font:500 12px var(--font);padding:6px 10px;border-radius:999px;cursor:pointer;min-height:30px}
+.wk-abs[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wk-t.absent{border-left-color:var(--accent);border-left-style:dotted}
+.wk-t.absent .wk-tm b{color:var(--muted)}
 .wk-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;padding:0}
 .wk-dot.work{border-color:var(--warn)} .wk-dot.done{border-color:var(--good)} .wk-dot.fail{border-color:var(--bad)}
 .wk-dot.work[aria-pressed="true"]{background:var(--warn)} .wk-dot.done[aria-pressed="true"]{background:var(--good)} .wk-dot.fail[aria-pressed="true"]{background:var(--bad)}
@@ -1577,7 +1581,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
 
   /* ---------- Тиждень: тижневий план команди ---------- */
   var WK={w:'',mode:'week',who:'me',fs:'all',data:null,month:null,stats:null,busy:false,open:'',wantAdd:/[?&]add=1/.test(location.search)};
-  var WK_ST={plan:'Запланована',work:'В процесі',check:'На перевірці',done:'Виконана',fail:'Не виконана'};
+  var WK_ST={plan:'Запланована',work:'В процесі',check:'На перевірці',done:'Виконана',fail:'Не виконана',absent:'Відсутність'};
   function wkPost(path,body){return fetch(API_BASE+path,{method:'POST',headers:{'X-Init-Data':INIT,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {ok:false,note:'Помилка '+r.status}})})}
   function wkIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function wkMon(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d}
@@ -1624,7 +1628,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var acts='';
     if(t.edit){
       acts='<span class="wk-dots" role="group" aria-label="Статус">'+
-        ['work','done','fail'].map(function(s){return '<button class="wk-dot '+s+'" data-wps="'+s+'" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status===s||(s==='work'&&t.status==='check'))+'" title="'+WK_ST[s]+'" aria-label="'+WK_ST[s]+'"></button>'}).join('')+'</span>';
+        (t.plan?['done','fail']:['work','done','fail']).map(function(s){return '<button class="wk-dot '+s+'" data-wps="'+s+'" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status===s||(s==='work'&&t.status==='check'))+'" title="'+WK_ST[s]+'" aria-label="'+WK_ST[s]+'"></button>'}).join('')+
+        (t.plan?'<button class="wk-abs" data-wps="absent" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status==='absent')+'">Відсутність</button>':'')+'</span>';
     }
     var more='';
     if(past&&!t.carry&&t.status==='fail'&&!t.plan&&(t.mine||d.manager)) more+='<button class="lnk" data-wpcopy="'+esc(t.id)+'">Скопіювати на цей тиждень</button>';
@@ -1666,7 +1671,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       var s=WK.stats;if(!s)return;
       h=modeSeg+'<div class="mh"><button data-wpw="'+s.prev+'" aria-label="Попередній тиждень">‹</button><b>Тиждень · '+esc(s.label)+'</b><button data-wpw="'+s.next+'" aria-label="Наступний тиждень">›</button></div>'+
         '<div class="wk-tbl-wrap"><table class="wk-tbl"><thead><tr><th>Людина</th><th>Заплановано</th><th>Виконано</th><th>Не виконано</th><th>Поставлені знову</th><th>Незаплановані</th><th>Планірки</th></tr></thead><tbody>'+
-        s.people.map(function(p){return '<tr><td><b>'+esc(p.name)+'</b><span class="hint">'+esc(p.position||'')+'</span></td><td>'+p.planned+'</td><td>'+(p.pct==null?'—':p.done+' · '+p.pct+'%')+'</td><td>'+p.fail+'</td><td>'+p.again+'</td><td>'+p.late+'</td><td>'+p.meetings+' з '+p.meetings_all+'</td></tr>'}).join('')+
+        s.people.map(function(p){return '<tr><td><b>'+esc(p.name)+'</b><span class="hint">'+esc(p.position||'')+'</span></td><td>'+p.planned+'</td><td>'+(p.pct==null?'—':p.done+' · '+p.pct+'%')+'</td><td>'+p.fail+'</td><td>'+p.again+'</td><td>'+p.late+'</td><td>'+p.meetings+' з '+p.meetings_all+(p.absent?' · '+p.absent+' відсутн.':'')+'</td></tr>'}).join('')+
         '</tbody></table></div><p class="hint">Порядок людей той самий, що в «Команді»: це не рейтинг. «Незаплановані» — задачі, додані після понеділкової планірки.</p>';
       box.innerHTML=h;return;
     }
