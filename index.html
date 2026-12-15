@@ -19,6 +19,12 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.4}
 #app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.reload{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.reload:hover{color:var(--fg)}
+.reload svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.reload.spin svg{animation:rl 0.8s linear infinite}
+@keyframes rl{to{transform:rotate(360deg)}}
 .brand{font-weight:700;font-size:20px;letter-spacing:-.01em}
 .brand small{display:block;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:0}
 .demo{font-family:var(--mono);font-size:11px;background:var(--accent-soft);color:var(--accent);padding:4px 8px;border-radius:4px;white-space:nowrap}
@@ -293,13 +299,13 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 @media (min-width:900px){
   body{font-size:15px}
   #app{max-width:none;margin:0;display:block}
-  nav{top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--line);padding:84px 12px 16px;overflow-y:auto}
+  nav{top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--line);padding:122px 12px 16px;overflow-y:auto}
   nav .in,body.ceo nav .in{max-width:none;display:flex;flex-direction:column;gap:2px}
   nav button,body.ceo nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
   nav button svg,body.ceo nav button svg{width:20px;height:20px;flex:none}
   nav button:hover{background:var(--line);color:var(--fg)}
   nav button[aria-selected="true"]{background:var(--accent-soft)}
-  header{position:fixed;top:0;left:0;width:232px;height:80px;box-sizing:border-box;z-index:5;padding:18px 16px 10px 24px;align-items:flex-start;gap:8px}
+  header{position:fixed;top:0;left:0;width:232px;height:118px;box-sizing:border-box;z-index:5;padding:18px 16px 10px 24px;flex-direction:column;align-items:flex-start;gap:10px}
   main,body.ceo main{margin-left:232px;padding:28px 40px 48px;max-width:1240px}
   .sheet{align-items:center}
   .sheet .box{max-width:640px;border-radius:16px;max-height:88%;padding:22px 24px}
@@ -328,7 +334,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
 <div id="app">
   <header>
     <div class="brand">Бучарик<small>Thebuchacity</small></div>
-    <span class="demo" id="demo" hidden>тестові дані</span>
+    <span class="hdr-r"><span class="demo" id="demo" hidden>тестові дані</span><button class="reload" id="reload" type="button" title="Оновити застосунок" aria-label="Оновити застосунок"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button></span>
   </header>
   <main>
     <section id="v-stats" aria-label="Статистика" hidden><p class="note" id="msg-stats" hidden></p>
@@ -2045,8 +2051,18 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       var b=$('#lg-btn');b.innerHTML='';b.appendChild(sc);
     }).catch(function(){$('#lg-btn').innerHTML='<p class="err">Не вдалося звʼязатися з ботом. Оновіть сторінку.</p>'});
   }
+  /* Оновити застосунок: свіжа версія сторінки й даних, без виходу з Telegram; лишаємось на тій самій вкладці */
+  function appReload(){
+    var b=$('#reload');if(b)b.classList.add('spin');
+    try{cclear()}catch(e){}
+    var cur=($('nav button[aria-selected="true"]')||{}).dataset;
+    var q=location.search.replace(/^\?/,'').split('&').filter(function(x){return x&&!/^(v|view|add)=/.test(x)});
+    q.push('v='+Date.now());if(cur&&cur.v&&cur.v!=='home')q.push('view='+cur.v);
+    location.replace(location.pathname+'?'+q.join('&')+location.hash);
+  }
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#reload'))appReload()});
   function webLogout(){cclear();webSet('');location.reload()}
-  if(WEB){var lo=document.createElement('button');lo.className='logout';lo.type='button';lo.textContent='Вийти';lo.addEventListener('click',webLogout);$('header').appendChild(lo)}
+  if(WEB){var lo=document.createElement('button');lo.className='logout';lo.type='button';lo.textContent='Вийти';lo.addEventListener('click',webLogout);$('.hdr-r').appendChild(lo)}
   /* Швидкий старт: показуємо дані з минулого відкриття одразу, а свіжі підтягуємо у фоні (окремо для кожного користувача). */
   var UID=(function(){try{if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)return String(tg.initDataUnsafe.user.id)}catch(e){}if(WEB)return INIT.split('.')[1]||'';return ''})();
   function ckey(p){return 'bc1:'+UID+':'+p}
@@ -2099,7 +2115,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   }
   tilesBuild();
   boot();
-  if(/[?&]view=week/.test(location.search)) setTimeout(function(){show('week')},NEED_LOGIN?0:200);
+  (function(){var m=/[?&]view=([a-z]+)/.exec(location.search);if(m&&$('#v-'+m[1])&&!NEED_LOGIN)setTimeout(function(){var nb=$('nav button[data-v="'+m[1]+'"]');if(nb&&!nb.hidden)show(m[1])},200)})();
 })();
 </script>
 </body></html>
