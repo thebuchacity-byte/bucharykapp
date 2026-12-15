@@ -244,6 +244,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .wk-dots{display:flex;gap:5px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .fld textarea{width:100%;min-width:0;font:400 16px var(--font);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
 .wk-tags .chip{font-size:12px;padding:5px 10px}
+.wk-tags .chip.wk-all{border-style:dashed;color:var(--muted)}
 .wk-tags .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .wk-tools{display:flex;gap:2px;flex:none;align-items:center;margin-left:auto}
 .wk-row{display:flex;align-items:center;gap:10px;min-height:24px}
@@ -1758,7 +1759,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkForm(){
     var d=WK.data;if(!d)return;
     var fri=wkAdd(d.week,4),sun=wkAdd(d.week,6);
-    var who=d.manager?'<div class="fld"><label>Кому задача (можна кілька)</label><div class="chips wk-tags">'+d.people.map(function(p){return '<button type="button" class="chip" data-wpwhoa="'+p.id+'" aria-pressed="'+(p.id===d.me)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.'+(p.id===d.me?' (я)':'')+'</button>'}).join('')+'</div></div>':'';
+    var who=d.manager?'<div class="fld"><label>Кому задача (можна кілька)</label><div class="chips wk-tags"><button type="button" class="chip wk-all" data-wpall="wpwhoa">Усі</button>'+d.people.map(function(p){return '<button type="button" class="chip" data-wpwhoa="'+p.id+'" aria-pressed="'+(p.id===d.me)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.'+(p.id===d.me?' (я)':'')+'</button>'}).join('')+'</div></div>':'';
     openSheet('<h2>Задача на тиждень · '+esc(d.label)+'</h2><div class="form">'+
       '<div class="fld"><label for="wf-t">Що зробити</label><input id="wf-t" type="text" maxlength="300" placeholder="Наприклад: звіт для Норвегії"></div>'+
       '<div class="fld"><label for="wf-p">Проєкт (необовʼязково)</label><input id="wf-p" type="text" maxlength="80" list="wk-projs" placeholder="Без проєкту" autocomplete="off"><datalist id="wk-projs">'+d.projects.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div>'+
@@ -1770,7 +1771,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   }
   function wkTagChips(d,sel,skip){
     var ps=d.people.filter(function(p){return p.id!==d.me&&p.id!==skip});
-    return '<div class="fld"><label>Відмітити людей (отримають сповіщення)</label><div class="chips wk-tags">'+ps.map(function(p){return '<button type="button" class="chip" data-wptag="'+p.id+'" aria-pressed="'+(sel.indexOf(p.id)>=0)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.</button>'}).join('')+'</div></div>';
+    return '<div class="fld"><label>Відмітити людей (отримають сповіщення)</label><div class="chips wk-tags"><button type="button" class="chip wk-all" data-wpall="wptag">Усі</button>'+ps.map(function(p){return '<button type="button" class="chip" data-wptag="'+p.id+'" aria-pressed="'+(sel.indexOf(p.id)>=0)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.</button>'}).join('')+'</div></div>';
   }
   function wkTagsVal(){return $$('#box [data-wptag]').filter(function(b){return b.getAttribute('aria-pressed')==='true'}).map(function(b){return +b.dataset.wptag})}
   function wkEdit(id){
@@ -1852,6 +1853,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.wps){if(ds.close)closeSheet();wkStatus(ds.id,ds.wps,b)}
     else if(ds.wpabs){wkAbs(ds.wpabs)}
     else if(ds.wpcopy){wkCopy(ds.wpcopy,b)}
+    else if(ds.wpall){var bs=$$('#box [data-'+ds.wpall+']'),on=bs.some(function(x){return x.getAttribute('aria-pressed')!=='true'});bs.forEach(function(x){x.setAttribute('aria-pressed',on?'true':'false')});b.textContent=on?'Зняти всіх':'Усі'}
     else if(ds.wpwhoa){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')}
     else if(ds.wptag){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')}
     else if(ds.wptog){WK.openT[ds.wptog]=!WK.openT[ds.wptog];wkRender()}
