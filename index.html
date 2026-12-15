@@ -220,8 +220,18 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   #cmode{max-width:440px}
 }
 @media (min-width:1400px){main,body.ceo main{max-width:1400px}}
+.logout{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px var(--font);padding:4px 10px;border-radius:6px;cursor:pointer}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}
+#login[hidden]{display:none}
+body.login nav,body.login header,body.login main{visibility:hidden}
+.lg-card{max-width:400px;width:100%;display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+.lg-card .brand{font-size:24px}
+.lg-card p{margin:0;line-height:1.45}
+.lg-card a{color:var(--accent)}
+.lg-btn{min-height:46px;display:flex;align-items:center}
 </style>
-</head><body><div id="app">
+</head><body><div id="login" hidden></div>
+<div id="app">
   <header>
     <div class="brand">Бучарик<small>Thebuchacity</small></div>
     <span class="demo" id="demo" hidden>тестові дані</span>
@@ -282,7 +292,13 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   var API_BASE='https://media-bot-production-ef31.up.railway.app';
   var tg=window.Telegram&&window.Telegram.WebApp; if(tg){try{tg.ready();tg.expand();}catch(e){}}
   var INIT=(tg&&tg.initData)||'';
+  /* Браузерна версія: вхід через Telegram, сесія зберігається в цьому браузері */
+  var WEBKEY='bw_session', WEB=false, DEMO=/[?&]demo\b/.test(location.search);
+  function webGet(){try{return localStorage.getItem(WEBKEY)||''}catch(e){return ''}}
+  function webSet(v){try{if(v)localStorage.setItem(WEBKEY,v);else localStorage.removeItem(WEBKEY)}catch(e){}}
+  if(!INIT&&API_BASE&&!DEMO){var wt=webGet();if(/^web\./.test(wt)){INIT=wt;WEB=true}}
   var LIVE=!!(API_BASE&&INIT);
+  var NEED_LOGIN=!INIT&&!!API_BASE&&!DEMO;
   var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
   var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var WD=['Неділя','Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота'];
@@ -340,6 +356,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 
   function api(path){
     return fetch(API_BASE+path,{headers:{'X-Init-Data':INIT}}).then(function(r){
+      if(r.status===401&&WEB){webSet('');location.reload();throw {code:401}}
       if(r.status===403) throw {code:403};
       if(!r.ok) throw {code:r.status};
       return r.json();
@@ -1626,7 +1643,35 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.fsel){FS[t.dataset.fsel].m=t.value;if(t.dataset.fsel==='wk')works();else exps();}});
   $('#sheet').addEventListener('click',function(e){if(e.target===$('#sheet'))closeSheet()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+  function loginScreen(msg){
+    document.body.classList.add('login');
+    var box=$('#login');
+    box.innerHTML='<div class="lg-card"><div class="brand">Бучарик<small>Thebuchacity</small></div>'+
+      '<p>Робочий застосунок команди. Увійдіть через свій Telegram: той самий акаунт, що в таблиці команди.</p>'+
+      '<div id="lg-btn" class="lg-btn"><span class="hint">Завантажую кнопку входу…</span></div>'+
+      (msg?'<p class="err">'+esc(msg)+'</p>':'')+
+      '<p class="hint">Вхід запамʼятається в цьому браузері на 30 днів. У Telegram застосунок відкривається як і раніше, через бота.</p>'+
+      '<p class="hint"><a href="?demo=1">Подивитися на тестових даних</a></p></div>';
+    box.hidden=false;
+    fetch(API_BASE+'/api/web/config').then(function(r){return r.json()}).then(function(c){
+      if(!c.bot) throw 0;
+      window.__bucharykAuth=function(u){
+        $('#lg-btn').innerHTML='<span class="hint">Перевіряю…</span>';
+        fetch(API_BASE+'/api/web/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)})
+          .then(function(r){if(r.status===403)throw {code:403};if(!r.ok)throw {code:r.status};return r.json()})
+          .then(function(d){webSet(d.token);location.reload()})
+          .catch(function(e){loginScreen(e&&e.code===403?'Цього Telegram-акаунта немає в таблиці команди. Попросіть додати ваш Telegram ID.':'Не вдалося увійти. Спробуйте ще раз.')});
+      };
+      var sc=document.createElement('script');sc.async=true;sc.src='https://telegram.org/js/telegram-widget.js?22';
+      sc.setAttribute('data-telegram-login',c.bot);sc.setAttribute('data-size','large');sc.setAttribute('data-radius','10');
+      sc.setAttribute('data-onauth','__bucharykAuth(user)');
+      var b=$('#lg-btn');b.innerHTML='';b.appendChild(sc);
+    }).catch(function(){$('#lg-btn').innerHTML='<p class="err">Не вдалося звʼязатися з ботом. Оновіть сторінку.</p>'});
+  }
+  function webLogout(){webSet('');location.reload()}
+  if(WEB){var lo=document.createElement('button');lo.className='logout';lo.type='button';lo.textContent='Вийти';lo.addEventListener('click',webLogout);$('header').appendChild(lo)}
   function boot(){
+    if(NEED_LOGIN){loginScreen('');return}
     if(!LIVE){demo();homeRender(HOME_DEMO);$('#add-ev').hidden=false;$('#add-mt').hidden=false;$('#add-tk').hidden=false;D.wk={viewer:true,projects:['Стаття','Подкаст'],types:['Інтерв\'ю','Стаття','Репортаж','Вертикальне відео','Відео на YouTube'],items:[{id:'w1',date:'2026-10-11',uid:3,name:'Ольга Присяжна',project:'Стаття',type:'Репортаж',title:'Форум у Бучі'},{id:'w2',date:'2026-10-09',uid:3,name:'Ольга Присяжна',project:'Стаття',type:'Інтерв\'ю',title:''},{id:'w3',date:'2026-10-10',uid:2,name:'Марія Карпенко',project:'Стаття',type:'Відео на YouTube',title:'Як живе місто'}]};D.exp={owner:true,items:[{id:'x1',date:'2026-10-10 12:00',uid:2,name:'Марія Карпенко',title:'Оренда студії',amount:1500,paid:false},{id:'x2',date:'2026-10-09 15:00',uid:2,name:'Марія Карпенко',title:'Таксі на зйомку',amount:240,paid:true},{id:'x3',date:'2026-10-11 10:00',uid:1,name:'Богдан Макаренко',title:'Карта пам’яті',amount:890,paid:false}]};stats();cal();tasks();team();exps();works();return}
     say('cal','Завантажую…');
     api('/api/me').then(function(me){
