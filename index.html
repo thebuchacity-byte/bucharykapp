@@ -1585,7 +1585,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkLabel(iso){var a=iso.split('-'),m=new Date(+a[0],+a[1]-1,+a[2]),s=new Date(+a[0],+a[1]-1,+a[2]+6);return m.getMonth()===s.getMonth()?m.getDate()+'–'+s.getDate()+' '+MG[s.getMonth()]:m.getDate()+' '+MG[m.getMonth()]+' – '+s.getDate()+' '+MG[s.getMonth()]}
   function wkDemo(w){
     var cur=wkIso(wkMon(new Date())), past=w<cur;
-    function T(id,t,p,s,o){o=o||{};return {id:id,title:t,project:p,status:past&&s==='plan'?'fail':s,deadline:wkAdd(w,4),due:'',desc:o.desc||'',copy_count:o.cc||0,copied_from:o.cc?'x':'',plan:!!o.plan,mine:!!o.mine,self:true,late:!!o.late,edit:!!o.mine,own:!!o.mine}}
+    function T(id,t,p,s,o){o=o||{};return {id:id,title:t,project:p,status:past&&s==='plan'?'fail':s,deadline:wkAdd(w,4),due:'',desc:o.desc||'',copy_count:o.cc||0,copied_from:o.cc?'x':'',plan:!!o.plan,mine:!!o.mine,self:true,late:!!o.late,edit:!!o.mine,own:!!o.mine,change:!!o.mine&&!o.plan}}
     var pl=function(p,mine){return [T(p+'p1','Планірка, пн 9:30','Планірка','done',{plan:1,mine:mine}),T(p+'p2','Планірка, пт 10:10','Планірка','plan',{plan:1,mine:mine})]};
     return {week:w,label:wkLabel(w),cur:cur,prev:wkAdd(w,-7),next:wkAdd(w,7),me:2,in_plan:true,manager:true,can_add:!past,projects:['Тиждень','Стаття','Подкаст','Заходи'],
       people:[
@@ -1628,6 +1628,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     }
     var more='';
     if(past&&!t.carry&&t.status==='fail'&&!t.plan&&(t.mine||d.manager)) more+='<button class="lnk" data-wpcopy="'+esc(t.id)+'">Скопіювати на цей тиждень</button>';
+    if(t.change&&!t.carry) more+='<button class="lnk" data-wpedit="'+esc(t.id)+'">Змінити</button>';
     if(cc||t.copied_from) more+='<button class="lnk" data-wphist="'+esc(t.id)+'">Історія</button>';
     return '<div class="wk-t '+esc(t.status)+(cc>=2?' hot':'')+'"><div class="wk-tm"><div><b>'+esc(t.title)+'</b>'+tags+'</div>'+
       (t.status==='check'?'<p class="hint">Чекає на «Прийняти» від того, хто поставив</p>':'')+
@@ -1699,6 +1700,26 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       '<div class="acts"><button class="btn pri" data-wpsave="1">Додати</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
     setTimeout(function(){var i=$('#wf-t');if(i)i.focus()},50);
   }
+  function wkEdit(id){
+    var d=WK.data,t=wkFind(id);if(!d||!t)return;
+    var sun=wkAdd(d.week,6),projs=d.projects.indexOf(t.project)<0?[t.project].concat(d.projects):d.projects;
+    openSheet('<h2>Змінити задачу</h2><div class="form">'+
+      '<div class="fld"><label for="we-t">Що зробити</label><input id="we-t" type="text" maxlength="300" value="'+esc(t.title)+'"></div>'+
+      '<div class="fld"><label for="we-p">Проєкт</label><select id="we-p">'+projs.map(function(p){return '<option'+(p===t.project?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>'+
+      '<div class="fld"><label for="we-d">Дедлайн</label><input id="we-d" type="date" value="'+esc(t.deadline)+'" min="'+d.week+'" max="'+sun+'"></div>'+
+      '<div class="fld"><label for="we-x">Опис (необовʼязково)</label><input id="we-x" type="text" maxlength="2000" value="'+esc(t.desc||'')+'"></div>'+
+      '<p class="hint">Тиждень задачі не змінюється.</p><p class="err" id="we-err" hidden></p>'+
+      '<div class="acts"><button class="btn pri" data-wpeditsave="'+esc(id)+'">Зберегти</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
+  }
+  function wkEditSave(id,b){
+    var t=wkFind(id),err=$('#we-err'),title=($('#we-t').value||'').trim();
+    if(!title){err.textContent='Напишіть, що зробити.';err.hidden=false;return}
+    var body={id:id,title:title,project:$('#we-p').value,deadline:$('#we-d').value,desc:$('#we-x').value};
+    var apply=function(){if(t){t.title=body.title;t.project=body.project;t.deadline=body.deadline;t.desc=body.desc}closeSheet();wkRender()};
+    if(!LIVE){apply();toast('Зміни збережено');return}
+    b.disabled=true;
+    wkPost('/api/week/edit',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}apply();toast(r.note||'Збережено')}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
+  }
   function wkSave(b){
     var d=WK.data,t=($('#wf-t').value||'').trim(),err=$('#wf-err');
     if(!t){err.textContent='Напишіть, що зробити.';err.hidden=false;return}
@@ -1743,6 +1764,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.wpsave){wkSave(b)}
     else if(ds.wps){wkStatus(ds.id,ds.wps,b)}
     else if(ds.wpcopy){wkCopy(ds.wpcopy,b)}
+    else if(ds.wpedit){wkEdit(ds.wpedit)}
+    else if(ds.wpeditsave){wkEditSave(ds.wpeditsave,b)}
     else if(ds.wphist){wkHist(ds.wphist)}
     else if(ds.wpexport){wkExport(ds.wpexport,b)}
   });
