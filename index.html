@@ -226,6 +226,10 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .tag.wk-flex{background:var(--line);color:var(--muted)}
 .tag.wk-proj{background:transparent;border:1px solid var(--line);color:var(--muted);opacity:.7}
 .wk-edtog[aria-pressed="true"]{background:var(--accent-soft)}
+.tag.wk-asg{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.tag.wk-od{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.tag.wk-mv{background:transparent;color:var(--muted)}
+.wk-t.moved{opacity:.6;border-left-style:dashed}
 .tag.wk-carry{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .wk-sub{margin:6px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
 .wk .chip[data-wpfs="work"]{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
@@ -1609,7 +1613,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var pl=function(p,mine){return [T(p+'p1','Планірка, пн 9:30','Планірка','done',{plan:1,mine:mine}),T(p+'p2','Планірка, пт 10:10','Планірка','plan',{plan:1,mine:mine})]};
     return {week:w,label:wkLabel(w),cur:cur,prev:wkAdd(w,-7),next:wkAdd(w,7),me:2,in_plan:true,manager:true,can_add:!past,projects:['Стаття','Подкаст','Заходи','Спільнота'],
       people:[
-        {id:2,name:'Марія Карпенко',position:'Журналістка',flex:false,nopl:false,tasks:pl('a',1).concat([T('a1','Стаття про дерево Олю','Стаття','done',{mine:1}),T('a2','Звіт для Норвегії','Тиждень','work',{mine:1,cc:3,desc:'Фінансова частина й фото'}),T('a3','Інтервʼю з волонтерами','Стаття','plan',{mine:1,late:1})])},
+        {id:2,name:'Марія Карпенко',position:'Журналістка',flex:false,nopl:false,tasks:pl('a',1).concat([T('a1','Стаття про дерево Олю','Стаття','done',{mine:1}),T('a2','Звіт для Норвегії','Тиждень','work',{mine:1,cc:3,desc:'Фінансова частина й фото'}),T('a3','Інтервʼю з волонтерами','Стаття','plan',{mine:1,late:1}),(function(){var x=T('a4','Відео про ВПО 5','Без проєкту',past?'moved':'work',{mine:1});x.assigned=true;x.by='Владислава Приступа';x.deadline='2026-12-22';x.edit=!past;x.change=false;return x})()])},
         {id:1,name:'Богдан Макаренко',position:'Режисер монтажу',flex:false,nopl:false,carry:past?[]:[(function(){var c=T('bc','Довгий відеопроєкт про ВПО','Тиждень','work');c.carry=true;c.from_label=wkLabel(wkAdd(w,-7));return c})()],tasks:pl('b').concat([T('b1','Змонтувати відео про ВПО','Тиждень','work',{cc:1}),T('b2','Shorts × 3 (G-057)','Тиждень','done')])},
         {id:3,name:'Ольга Присяжна',position:'Репортерка',flex:false,nopl:true,tasks:pl('c')},
         {id:4,name:'Рія Карпенко',position:'Редакторка вихідного дня',flex:true,nopl:false,tasks:[T('d1','Новини на вихідні','Тиждень','plan')]}]};
@@ -1634,17 +1638,19 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     api('/api/week/stats?w='+WK.w).then(function(r){WK.stats=r;wkRender()}).catch(function(){$('#week').innerHTML='<p class="note">Підсумки не завантажились.</p>'});
   }
   function wkSum(ts){
-    var w=ts.filter(function(t){return !t.plan&&t.status!=='deleted'}),c=function(s){return w.filter(function(t){return t.status===s}).length};
+    var w=ts.filter(function(t){return !t.plan&&t.status!=='deleted'&&t.status!=='moved'}),c=function(s){return w.filter(function(t){return t.status===s}).length};
     var n=w.length,dn=c('done'),wk=c('work')+c('check'),fl=c('fail');
     return n+' '+plu(n,['задача','задачі','задач'])+' · '+dn+' виконано · '+wk+' в процесі'+(fl?' · '+fl+' не виконано':'');
   }
   function wkTask(t,d){
     var cur=d.cur, past=d.week<cur, cc=t.copy_count||0;
-    var tags=(t.carry?'<span class="tag wk-carry">з тижня '+esc(t.from_label||'')+'</span>':'')+(t.plan||WK_NOPROJ.indexOf(t.project)>=0?'':'<span class="tag wk-proj">'+esc(t.project)+'</span>')+(cc?'<span class="tag wk-again'+(cc>=2?' hot':'')+'">тиждень '+(cc+1)+'</span>':'');
+    var dl=function(iso){var a=iso.split('-');return +a[2]+' '+MON[+a[1]-1]+'.'};
+    var asg=t.assigned?'<span class="tag wk-asg">доручення'+(t.by?' від '+esc(t.by.split(' ')[0]):'')+' · до '+dl(t.deadline)+'</span>'+(t.overdue?'<span class="tag wk-od">прострочено</span>':'')+(t.status==='moved'?'<span class="tag wk-mv">→ перенесено далі</span>':''):'';
+    var tags=asg+(t.carry?'<span class="tag wk-carry">з тижня '+esc(t.from_label||'')+'</span>':'')+(t.plan||WK_NOPROJ.indexOf(t.project)>=0?'':'<span class="tag wk-proj">'+esc(t.project)+'</span>')+(cc?'<span class="tag wk-again'+(cc>=2?' hot':'')+'">тиждень '+(cc+1)+'</span>':'');
     var acts='', mineOr=function(){return t.mine||!d.manager||WK.editAll};
     if(t.edit&&(t.mine||WK.editAll)){
       acts='<span class="wk-dots" role="group" aria-label="Статус">'+
-        (t.plan?['done','fail']:['work','done','fail']).map(function(s){return '<button class="wk-dot '+s+'" data-wps="'+s+'" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status===s||(s==='work'&&t.status==='check'))+'" title="'+WK_ST[s]+'" aria-label="'+WK_ST[s]+'"></button>'}).join('')+
+        (t.assigned?(t.mine?['work','done']:['done']):t.plan?['done','fail']:['work','done','fail']).map(function(s){return '<button class="wk-dot '+s+'" data-wps="'+s+'" data-id="'+esc(t.id)+'" aria-pressed="'+(t.status===s||(s==='work'&&t.status==='check'))+'" title="'+WK_ST[s]+'" aria-label="'+WK_ST[s]+'"></button>'}).join('')+
         (t.status==='absent'?'<span class="wk-abs-on">Відсутність</span>':'')+'</span>';
     }
     if(t.plan&&t.edit&&(t.mine||WK.editAll)){
@@ -1774,6 +1780,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkFind(id){var d=WK.mode==='month'&&WK.month?null:WK.data,all=[];(d?[d]:(WK.month?WK.month.weeks:[])).forEach(function(w){w.people.forEach(function(p){p.tasks.concat(p.carry||[]).forEach(function(t){all.push(t)})})});return all.filter(function(t){return t.id===id})[0]}
   function wkStatus(id,s,b){
     var t=wkFind(id);if(!t)return;
+    if(t.assigned&&(t.status===s||t.status==='check'))return;
     if(t.status===s||(s==='work'&&t.status==='check'))s=t.status==='plan'?'work':'plan';
     var old=t.status;t.status=s;wkRender();
     if(!LIVE)return;
