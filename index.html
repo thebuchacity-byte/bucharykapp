@@ -69,6 +69,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .delta{font-family:var(--mono);font-size:13px}
 .up{color:var(--good)} .down{color:var(--bad)}
 .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.st-grid{display:flex;flex-direction:column;gap:14px}
 svg.chart{width:100%;height:auto;display:block;margin-top:10px}
 svg.chart text{font:11px var(--mono);fill:var(--muted)}
 .rows{display:flex;flex-direction:column}
@@ -328,6 +329,9 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   #team,#grants{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}
   .addbtn,[data-xpadd]{max-width:340px!important;align-self:flex-start}
   #cmode{max-width:440px}
+  /* статистика: графік на половину ширини, «Усі мережі» справа */
+  .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #metric{max-width:440px}
 }
 @media (min-width:1400px){main,body.ceo main{max-width:1400px}}
 .logout{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px var(--font);padding:4px 10px;border-radius:6px;cursor:pointer}
@@ -354,6 +358,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
           <button data-m="reach" aria-pressed="false">Охоплення</button>
         </div>
         <div class="chips" id="nets"></div>
+        <div class="st-grid">
         <div class="panel">
           <div class="lab" id="cap"></div>
           <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px">
@@ -362,6 +367,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
           <svg class="chart" id="chart" viewBox="0 0 360 190" role="img" aria-label="Графік за 12 місяців"></svg>
         </div>
         <div class="panel"><h2 style="margin-bottom:4px">Усі мережі, останній місяць</h2><div class="rows" id="all"></div></div>
+        </div>
       </div>
     </section>
     <section id="v-home" aria-label="Головна"><div class="tiles" id="home-tiles"></div><div id="home-quick"></div><div id="home-box"></div></section>
