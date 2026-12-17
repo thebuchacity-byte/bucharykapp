@@ -1941,13 +1941,16 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     wkPost('/api/week/add',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}closeSheet();toast(r.note||'Додано');wkLoad()}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
   }
   function wkFind(id){var d=WK.mode==='month'&&WK.month?null:WK.data,all=(WK.mine||[]).slice();(d?[d]:(WK.month?WK.month.weeks:[])).forEach(function(w){w.people.forEach(function(p){p.tasks.concat(p.carry||[]).forEach(function(t){all.push(t)})})});all=all.concat(xCards());return all.filter(function(t){return t.id===id})[0]}
+  /* Та сама задача буває водночас у «Тижні», на «Головній» і в «Команді» (різні обʼєкти з одним id): статус міняємо в усіх копіях */
+  function wkFindAll(id){var all=(WK.mine||[]).slice();(WK.data?[WK.data]:[]).concat(WK.month?WK.month.weeks:[]).forEach(function(w){w.people.forEach(function(p){p.tasks.concat(p.carry||[]).forEach(function(t){all.push(t)})})});all=all.concat(xCards());return all.filter(function(t){return t.id===id})}
   function wkStatus(id,s,b){
     var t=wkFind(id);if(!t)return;
     if(t.assigned&&(t.status===s||t.status==='check'))return;
     if(t.status===s||(s==='work'&&t.status==='check'))s=t.status==='plan'?'work':'plan';
-    var old=t.status;t.status=s;wkRender();
+    var ts=wkFindAll(id),olds=ts.map(function(x){return x.status}),set=function(v){ts.forEach(function(x,i){x.status=v===null?olds[i]:v})};
+    set(s);wkRender();
     if(!LIVE)return;
-    wkPost('/api/week/status',{id:id,s:s}).then(function(r){if(!r.ok){t.status=old;wkRender();toast(r.note||'Не вдалося зберегти');return}t.status=r.status||s;wkRender();if(r.status==='check')toast(r.note);xReload()}).catch(function(){t.status=old;wkRender();toast('Немає звʼязку')});
+    wkPost('/api/week/status',{id:id,s:s}).then(function(r){if(!r.ok){set(null);wkRender();toast(r.note||'Не вдалося зберегти');return}set(r.status||s);wkRender();if(r.status==='check')toast(r.note);xReload()}).catch(function(){set(null);wkRender();toast('Немає звʼязку')});
   }
   function wkCopy(id,b){
     if(!LIVE){toast('Скопійовано на поточний тиждень');return}
