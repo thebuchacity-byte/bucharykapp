@@ -30,21 +30,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .demo{font-family:var(--mono);font-size:11px;background:var(--accent-soft);color:var(--accent);padding:4px 8px;border-radius:4px;white-space:nowrap}
 main{flex:1;padding:4px 16px 96px;display:flex;flex-direction:column;gap:16px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .in{max-width:560px;margin:0 auto;display:flex}
-nav button{flex:1;min-width:0;background:none;border:0;color:var(--muted);font:500 11px var(--font);padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+/* меню внизу: один ряд, що гортається пальцем, як слайдер */
+nav .in,body.ceo nav .in{max-width:560px;margin:0 auto;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+nav .in::-webkit-scrollbar{display:none}
+nav button,body.ceo nav button{flex:0 0 auto;min-width:72px;background:none;border:0;color:var(--muted);font:500 11px var(--font);padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;scroll-snap-align:start}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected="true"]{color:var(--accent)}
-body.ceo nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-body.ceo nav button{flex:none;padding:7px 2px 8px;gap:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ceo nav button svg{width:20px;height:20px}
-body.ceo main{padding-bottom:124px}
-body.ceo .toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
-/* більше 8 вкладок: два ряди, як у керівника */
-body.nav2 nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-body.nav2 nav button{flex:none;padding:7px 2px 8px;gap:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.nav2 nav button svg{width:20px;height:20px}
-body.nav2 main{padding-bottom:124px}
-body.nav2 .toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 .tiles:empty{display:none}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:12px 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--fg);font:600 13px var(--font);cursor:pointer}
@@ -178,6 +169,18 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
 .pj-gt{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:4px 0;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .pj-gt span{color:var(--muted);font-size:13px}
 @media (min-width:900px){.pj-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.pj-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:0 20px;align-items:start}.pj-seg{max-width:360px}}
+.pj-1l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pj-plan-s{font-size:13px;color:var(--muted)}
+.pj-plan-s b{color:var(--fg);font-weight:600}
+.pj-x{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--good);color:var(--good);white-space:nowrap}
+.pj-desc{margin:4px 0 0;color:var(--muted);line-height:1.45}
+.pj-plan{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.pj-pl{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pj-pl .pj-s,.pj-pl .pj-bar{width:100%}
+.pj-bar.ok i{background:var(--good)}
+.pj-prow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.pj-prow input{flex:1;min-width:0;font:400 16px var(--font);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pj-prow input[type=number]{flex:0 0 76px}
 .ck-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:8px 0;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ck-card span{color:var(--muted);font-size:13px}
 .ck-back{background:none;border:0;color:var(--accent);font:inherit;padding:6px 0;cursor:pointer}
@@ -346,16 +349,16 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   body{font-size:15px}
   #app{max-width:none;margin:0;display:block}
   nav{top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--line);padding:122px 12px 16px;overflow-y:auto}
-  nav .in,body.ceo nav .in,body.nav2 nav .in{max-width:none;display:flex;flex-direction:column;gap:2px}
-  nav button,body.ceo nav button,body.nav2 nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
-  nav button svg,body.ceo nav button svg,body.nav2 nav button svg{width:20px;height:20px;flex:none}
+  nav .in,body.ceo nav .in{max-width:none;display:flex;flex-direction:column;gap:2px}
+  nav button,body.ceo nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
+  nav button svg,body.ceo nav button svg{width:20px;height:20px;flex:none}
   nav button:hover{background:var(--line);color:var(--fg)}
   nav button[aria-selected="true"]{background:var(--accent-soft)}
   header{position:fixed;top:0;left:0;width:232px;height:118px;box-sizing:border-box;z-index:5;padding:18px 16px 10px 24px;flex-direction:column;align-items:flex-start;gap:10px}
-  main,body.ceo main,body.nav2 main{margin-left:232px;padding:28px 40px 48px;max-width:1240px}
+  main,body.ceo main{margin-left:232px;padding:28px 40px 48px;max-width:1240px}
   .sheet{align-items:center}
   .sheet .box{max-width:640px;border-radius:16px;max-height:88%;padding:22px 24px}
-  .toast,body.ceo .toast,body.nav2 .toast{left:232px;bottom:24px;max-width:480px}
+  .toast,body.ceo .toast{left:232px;bottom:24px;max-width:480px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   /* календар: місяць зліва (не прокручується), події справа */
   #cal{display:grid!important;grid-template-columns:minmax(320px,400px) 1fr;gap:32px;align-items:start}
@@ -368,7 +371,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
   #metric{max-width:440px}
 }
-@media (min-width:1400px){main,body.ceo main,body.nav2 main{max-width:1400px}}
+@media (min-width:1400px){main,body.ceo main{max-width:1400px}}
 .logout{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px var(--font);padding:4px 10px;border-radius:6px;cursor:pointer}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}
 #login[hidden]{display:none}
@@ -1592,82 +1595,145 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     L.done=[]; ckRender();
     if(LIVE) ckApi('/api/checklist/reset',{key:key}).catch(function(){toast('Не вдалося скинути. Спробуйте ще раз.');ckLoad()});
   }
-  /* ---------- Проєкти: випуски з власною копією чекліста (етапи, відповідальні, хто відмітив) ---------- */
-  function navFit(){var n=$$('nav button').filter(function(b){return !b.hidden}).length;document.body.classList.toggle('nav2',n>8)}
-  navFit();try{new MutationObserver(navFit).observe($('nav .in'),{attributes:true,subtree:true,attributeFilter:['hidden']})}catch(e){}
-  var PJ={d:null,open:'',mode:'all',busy:false,showDone:false};
+  /* ---------- Проєкти: проєкт-папка (план гранту) → матеріали (відео/текст) з власною копією чекліста ---------- */
+  var PJ={d:null,proj:null,open:'',mode:'all',fmt:'',showDone:false};
+  var PJ_ANY=['вся команда','хто за кадром','будь-хто'],PJ_NOTPL='Без чекліста',PJ_NOPROJ='Без проєкту';
+  var PJ_ICON={'відео':'🎬','текст':'📝','інше':'📎'};
   function pjIso(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function pjDemo(){
-    var P=[{id:503881299,name:'Катерина Рябоволова'},{id:642251101,name:'Мар\'яна Шерстюк'},{id:6200002695,name:'Богдан Макаренко'},{id:980620518,name:'Вікторія Кондратюк'},{id:1032547268,name:'Вікторія Шатило'},{id:351789663,name:'Владислава Приступа'}];
-    var POD=[['До запису',[['Дізнатися в Богдана й Мар\'яни, коли вони вільні, перш ніж дзвонити гостю','Катя'],['Домовитися з гостем про дату. З\'ясувати, про що він готовий говорити, на чому зробити акцент','Катя'],['Внести зйомку в Бучарик, щоб команда отримала сповіщення','Катя'],['Підготувати питання (щойно Катя підтвердила гостя)','Мар\'яна'],['Обговорити питання в команді (разом з Вікою чи Сашею)','Мар\'яна'],['Надіслати гостю фінальні питання','Катя'],['Попросити в гостя фото й відео для вставок','Катя']]],
+    var P=[{id:503881299,name:'Катерина Рябоволова'},{id:642251101,name:'Мар\'яна Шерстюк'},{id:6200002695,name:'Богдан Макаренко'},{id:1032547268,name:'Вікторія Шатило'},{id:351789663,name:'Владислава Приступа'},{id:369240563,name:'Олександр Остапа'}];
+    var POD=[['До запису',[['Дізнатися в Богдана й Мар\'яни, коли вони вільні, перш ніж дзвонити гостю','Катя'],['Домовитися з гостем про дату. З\'ясувати, про що він готовий говорити','Катя'],['Внести зйомку в Бучарик, щоб команда отримала сповіщення','Катя'],['Підготувати питання (щойно Катя підтвердила гостя)','Мар\'яна'],['Обговорити питання в команді (разом з Вікою чи Сашею)','Мар\'яна'],['Надіслати гостю фінальні питання','Катя']]],
       ['Зйомка',[['За 30 хв до приходу гостя підготувати студію','Вся команда'],['Перевірити світло, баланс білого, звук, камери й екран','Богдан'],['Записати основний випуск','Богдан'],['Зняти бекстейдж і матеріали для шортсів','Хто за кадром']]],
-      ['Монтаж',[['Поставити дедлайн готовності (за добу до випуску)','Катя'],['Монтаж (≈48 год), вставка із закликом підписатися, логотип','Богдан'],['Записати вставку, назву й опис для YouTube','Мар\'яна'],['Обкладинка','Мар\'яна'],['3 рілси: основний (трейлер) і два цільними шматками','Богдан'],['Погодити випуск і рілси, правки Богдану одним пакетом','Катя']]],
-      ['Після монтажу',[['Залити випуск на YouTube, після погодження поставити на публікацію','Богдан'],['Вихідні матеріали скласти на сервер і розкласти по папках','Богдан'],['Зранку в день публікації передати Віці рілси, візуал і текст','Катя']]],
-      ['Соцмережі',[['Відмітити, що 3 шортси зроблені','Катя'],['Прив\'язати шортси до випуску й опублікувати за графіком','Богдан'],['Запланувати шортси в Бучарику','Віка'],['Надіслати сирий бекстейдж Віці в контент','Катя']]]];
-    var roles={'Катя':503881299,'Мар\'яна':642251101,'Богдан':6200002695,'Віка':1032547268};
-    function mk(id,title,date,doneN,created){var n=0,items=[];POD.forEach(function(s){s[1].forEach(function(x){n++;items.push({id:String(n),stage:s[0],text:x[0],label:x[1],resp:0,done:n<=doneN,done_by:n<=doneN?(roles[x[1]]||6200002695):0,done_at:n<=doneN?'2026-12-1'+(n%8+1)+' 1'+(n%9)+':0'+(n%6):''})})});
-      return {id:id,type:'Подкаст',title:title,date:date,roles:roles,by:503881299,created:created,status:'активний',items:items}}
-    var rels=[mk('p12','Подкаст 12',pjIso(5),13,'1'),mk('p13','Подкаст 13',pjIso(12),4,'2'),mk('p14','Подкаст 14',pjIso(19),0,'3')];
-    var v={id:'v7',type:'ВПО',title:'ВПО: історія Олени',date:pjIso(9),roles:{'Автор':351789663},by:351789663,created:'4',status:'активний',items:[
-      {id:'1',stage:'Підготовка',text:'Домовитися з героїнею про зйомку',label:'Автор',resp:0,done:true,done_by:351789663,done_at:'2026-12-15 11:20'},
-      {id:'2',stage:'Підготовка',text:'Скласти питання й план зйомки',label:'Автор',resp:0,done:false,done_by:0,done_at:''},
-      {id:'3',stage:'Зйомка',text:'Зняти інтерв\'ю й перебивки',label:'Богдан',resp:6200002695,done:false,done_by:0,done_at:''},
-      {id:'4',stage:'Монтаж',text:'Змонтувати й погодити',label:'Богдан',resp:6200002695,done:false,done_by:0,done_at:''}]};
-    rels.push(v);
-    var done=mk('p11','Подкаст 11',pjIso(-9),24,'0');done.status='завершено';rels.push(done);
-    return {me:642251101,people:P,types:[{name:'Подкаст',stages:POD.map(function(s){return s[0]}),count:24,labels:['Катя','Мар\'яна','Вся команда','Богдан','Хто за кадром','Віка'],roles:{'Катя':503881299,'Мар\'яна':642251101,'Богдан':6200002695,'Віка':1032547268}},
-      {name:'Відеорепортаж',stages:['Підготовка до зйомки','Після монтажу','Соцмережі'],count:20,labels:['Автор'],roles:{}},
-      {name:'Репортаж',stages:['Вибір теми','Текст','Публікація'],count:23,labels:['Автор'],roles:{}}],releases:rels.map(pjView)};
+      ['Монтаж',[['Монтаж (≈48 год), вставка із закликом підписатися, логотип','Богдан'],['Записати вставку, назву й опис для YouTube','Мар\'яна'],['Обкладинка','Мар\'яна'],['3 рілси: основний (трейлер) і два цільними шматками','Богдан'],['Погодити випуск і рілси, правки Богдану одним пакетом','Катя']]],
+      ['Після монтажу',[['Залити випуск на YouTube, після погодження поставити на публікацію','Богдан'],['Зранку в день публікації передати Віці рілси, візуал і текст','Катя']]],
+      ['Соцмережі',[['Прив\'язати шортси до випуску й опублікувати за графіком','Богдан'],['Запланувати шортси в Бучарику','Віка']]]];
+    var REP=[['Підготовка',[['Зібрати інформацію, домовитися з героями','Автор'],['Створити папку матеріалу на Диску','Автор']]],['Текст',[['Написати матеріал у Google Docs','Автор'],['Внести правки редакторки','Автор']]],['Публікація',[['Розмістити на сайті, теги й SEO','Автор'],['Передати в SMM','Автор']]]];
+    var roles={'Катя':503881299,'Мар\'яна':642251101,'Богдан':6200002695,'Віка':1032547268,'Автор':351789663};
+    var cnt=0;
+    function mk(tpl,title,date,doneN,project,plan,fmt,status){var n=0,items=[];cnt++;(tpl||[]).forEach(function(s){s[1].forEach(function(x){n++;items.push({id:String(n),stage:s[0],text:x[0],label:x[1],resp:0,done:n<=doneN,done_by:n<=doneN?(roles[x[1]]||6200002695):0,done_at:n<=doneN?'2026-12-1'+(n%8+1)+' 1'+(n%9)+':0'+(n%6):''})})});
+      return {id:'m'+cnt,type:tpl===POD?'Подкаст':tpl===REP?'Репортаж':PJ_NOTPL,title:title,date:date,roles:roles,by:503881299,created:String(cnt),status:status||'активний',project:project,plan:plan,format:fmt,items:items}}
+    var rels=[
+      mk(POD,'Подкаст 12',pjIso(5),12,'Подкаст «Голоси»','Випуски подкасту','відео'),
+      mk(POD,'Подкаст 13',pjIso(12),4,'Подкаст «Голоси»','Випуски подкасту','відео'),
+      mk(POD,'Подкаст 11',pjIso(-9),24,'Подкаст «Голоси»','Випуски подкасту','відео','завершено'),
+      mk(POD,'ВПО: історія Олени',pjIso(9),9,'ВПО','Відео на YouTube','відео'),
+      mk(POD,'ВПО: дім у Ворзелі',pjIso(-3),24,'ВПО','Відео на YouTube','відео','завершено'),
+      mk(null,'Рілс: волонтерки',pjIso(-6),0,'ВПО','Рілс','відео','завершено'),
+      mk(null,'Рілс: житло',pjIso(2),0,'ВПО','Рілс','відео'),
+      mk(REP,'Стаття: як отримати допомогу',pjIso(4),3,'ВПО','Матеріали на сайт','текст'),
+      mk(REP,'Стаття: школа для дітей ВПО',pjIso(-12),6,'ВПО','Матеріали на сайт','текст','завершено'),
+      mk(REP,'Інтервʼю з мерією',pjIso(-1),6,'ВПО','','текст','завершено')];
+    return {me:642251101,people:P,known_projects:['ВПО','Подкаст «Голоси»','Подкаст','Стаття','Заходи','Буча для всіх'],labels:['Катя','Мар\'яна','Богдан','Віка','Автор'],role_defaults:{'Катя':503881299,'Мар\'яна':642251101,'Богдан':6200002695,'Віка':1032547268},
+      projects:[{name:'ВПО',desc:'Грант на висвітлення життя внутрішньо переміщених осіб, 2026–2027.',plan:[{name:'Відео на YouTube',count:5},{name:'Рілс',count:1},{name:'Матеріали на сайт',count:6}],roles:roles,by:351789663,created:'1',status:'активний'},
+        {name:'Подкаст «Голоси»',desc:'Щотижневий подкаст.',plan:[{name:'Випуски подкасту',count:12}],roles:roles,by:351789663,created:'2',status:'активний'}],
+      types:[{name:'Подкаст',format:'відео',stages:POD.map(function(s){return s[0]}),count:23,labels:['Катя','Мар\'яна','Вся команда','Богдан','Хто за кадром','Віка'],roles:{'Катя':503881299,'Мар\'яна':642251101,'Богдан':6200002695,'Віка':1032547268}},
+        {name:'Відеорепортаж',format:'відео',stages:['Підготовка до зйомки','Після монтажу','Соцмережі'],count:20,labels:['Автор'],roles:{}},
+        {name:'Репортаж',format:'текст',stages:REP.map(function(s){return s[0]}),count:6,labels:['Автор'],roles:{}}],
+      releases:rels.map(pjView),_tpl:{'Подкаст':POD,'Репортаж':REP}};
   }
-  /* те саме, що _rel_view на сервері: відповідальний, поточний етап, прогрес */
   function pjView(r){
-    var anyL=['вся команда','хто за кадром','будь-хто'],order=[];
+    var order=[];
     r.items.forEach(function(it){if(order.indexOf(it.stage)<0)order.push(it.stage)});
-    r.items.forEach(function(it){it.who=it.resp||(+r.roles[it.label]||0);it.any=!it.resp&&anyL.indexOf((it.label||'').toLowerCase())>=0});
+    r.items.forEach(function(it){it.who=it.resp||(+(r.roles||{})[it.label]||0);it.any=!it.resp&&PJ_ANY.indexOf((it.label||'').toLowerCase())>=0});
     r.stages=order;
     r.stage=order.filter(function(s){return r.items.some(function(x){return x.stage===s&&!x.done})})[0]||'';
     r.done=r.items.filter(function(x){return x.done}).length;r.total=r.items.length;
+    r.format=r.format||'інше';r.project=r.project||'';r.plan=r.plan||'';
     return r;
   }
+  function pjReady(r){return r.status==='завершено'||(r.total>0&&r.done===r.total)}
   function pjShow(force){
-    if(PJ.d&&!force){pjRender();}
+    if(PJ.d&&!force) pjRender();
     if(!PJ.d) $('#pj').innerHTML='<p class="note">Завантажую…</p>';
     if(!LIVE){if(!PJ.d)PJ.d=pjDemo();pjRender();return}
-    api('/api/releases').then(function(r){PJ.d=r;pjRender()}).catch(function(){if(!PJ.d)$('#pj').innerHTML='<p class="note">Не вдалося завантажити проєкти. Спробуйте пізніше.</p>'});
+    api('/api/releases').then(function(r){PJ.d=r;(r.releases||[]).forEach(pjView);pjRender()}).catch(function(){if(!PJ.d)$('#pj').innerHTML='<p class="note">Не вдалося завантажити проєкти. Спробуйте пізніше.</p>'});
   }
-  function pjPost(path,body){
-    if(!LIVE) return Promise.resolve({ok:true});
-    return ckApi(path,body).then(function(r){if(!r.ok)throw r;return r});
-  }
+  function pjPost(path,body){if(!LIVE)return Promise.resolve({ok:true});return ckApi(path,body).then(function(r){if(!r.ok)throw r;return r})}
   function pjName(id){var p=(PJ.d.people||[]).filter(function(x){return +x.id===+id})[0];return p?p.name:''}
   function pjShort(id){var n=pjName(id);if(!n)return '';var w=n.split(' ');return w[0]+(w[1]?' '+w[1][0]+'.':'')}
   function pjRel(id){return (PJ.d.releases||[]).filter(function(r){return r.id===id})[0]}
+  function pjProj(name){return (PJ.d.projects||[]).filter(function(p){return p.name===name})[0]}
   function pjMine(it){return !it.done&&(+it.who===+PJ.d.me||it.any)}
   function pjDate(s){if(!s)return '';var p=s.split('-');return (+p[2])+' '+MG[+p[1]-1]}
-  function pjBar(r){var pc=r.total?Math.round(r.done*100/r.total):0;return '<div class="pj-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'}
-  function pjCard(r){
+  function pjWhen(s){var m=/^(\d{4})-(\d\d)-(\d\d)\s+(\d\d:\d\d)/.exec(s||'');return m?(+m[3])+'.'+m[2]+' '+m[4]:s}
+  function pjBar(d,t,cls){var pc=t?Math.min(100,Math.round(d*100/t)):0;return '<div class="pj-bar'+(cls?' '+cls:'')+'" aria-hidden="true"><i style="width:'+pc+'%"></i></div>'}
+  /* усі папки: з таблиці планів + ті, що трапляються лише в матеріалах */
+  function pjFolders(){
+    var out=(PJ.d.projects||[]).slice(),seen={};out.forEach(function(p){seen[p.name]=1});
+    (PJ.d.releases||[]).forEach(function(r){var n=r.project||PJ_NOPROJ;if(!seen[n]){seen[n]=1;out.push({name:n,desc:'',plan:[],roles:{},status:'активний',implicit:true})}});
+    return out;
+  }
+  function pjMats(name){return (PJ.d.releases||[]).filter(function(r){return (r.project||PJ_NOPROJ)===name})}
+  /* план: скільки створено й готово в кожному рядку; що понад кількість — перевиконання; без рядка — понад план */
+  function pjPlanStats(p){
+    var mats=pjMats(p.name),lines=(p.plan||[]).map(function(l){return {name:l.name,count:+l.count||0,made:0,ready:0}}),extra={},over=[];
+    var sorted=mats.slice().sort(function(a,b){return (a.date||a.created||'')<(b.date||b.created||'')?-1:1});
+    sorted.forEach(function(r){
+      var l=lines.filter(function(x){return x.name===r.plan})[0];
+      if(!l){if(lines.length)over.push(r);return}
+      l.made++;if(pjReady(r))l.ready++;
+      if(l.count&&l.made>l.count)extra[r.id]='перевиконання';
+    });
+    over.forEach(function(r){extra[r.id]='понад план'});
+    return {lines:lines,extra:extra,over:over};
+  }
+  function pjFolderCard(p){
+    var mats=pjMats(p.name),act=mats.filter(function(r){return r.status!=='завершено'}),vid=mats.filter(function(r){return r.format==='відео'}).length,txt=mats.filter(function(r){return r.format==='текст'}).length;
+    var mine=0;act.forEach(function(r){mine+=r.items.filter(pjMine).length});
+    var ps=pjPlanStats(p),planH='';
+    if(ps.lines.length) planH='<span class="pj-plan-s">'+ps.lines.map(function(l){return esc(l.name)+' <b>'+l.ready+'/'+l.count+'</b>'}).join(' · ')+'</span>';
+    var ready=mats.filter(pjReady).length;
+    return '<button class="pj-card" data-pjproj="'+esc(p.name)+'"><span class="pj-t"><b>📁 '+esc(p.name)+'</b>'+(mine?'<span class="pj-mine">мої: '+mine+'</span>':'')+'</span>'+
+      (p.desc?'<span class="pj-m pj-1l">'+esc(p.desc)+'</span>':'')+planH+
+      '<span class="pj-s"><span>'+(vid?'🎬 '+vid+' ':'')+(txt?'📝 '+txt+' ':'')+(mats.length?'':'матеріалів ще немає')+'</span><span>готово '+ready+' з '+mats.length+'</span></span>'+pjBar(ready,mats.length)+'</button>';
+  }
+  function pjCard(r,tag){
     var mine=r.items.filter(pjMine).length;
-    return '<button class="pj-card" data-pjopen="'+esc(r.id)+'"><span class="pj-t"><b>'+esc(r.title)+'</b>'+(mine&&r.status==='активний'?'<span class="pj-mine">мої: '+mine+'</span>':'')+'</span>'+
-      '<span class="pj-m">'+esc(r.type)+(r.date?' · вихід '+esc(pjDate(r.date)):'')+'</span>'+
-      '<span class="pj-s"><span>'+(r.status==='завершено'?'Завершено':r.stage?esc(r.stage):'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></span>'+pjBar(r)+'</button>';
+    return '<button class="pj-card" data-pjopen="'+esc(r.id)+'"><span class="pj-t"><b>'+(PJ_ICON[r.format]||'')+' '+esc(r.title)+'</b>'+(mine&&r.status==='активний'?'<span class="pj-mine">мої: '+mine+'</span>':'')+'</span>'+
+      '<span class="pj-m">'+esc(r.type)+(r.plan?' · '+esc(r.plan):'')+(r.date?' · вихід '+esc(pjDate(r.date)):'')+(tag?' <span class="pj-x">'+esc(tag)+'</span>':'')+'</span>'+
+      (r.total?'<span class="pj-s"><span>'+(r.status==='завершено'?'Завершено':r.stage?esc(r.stage):'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></span>'+pjBar(r.done,r.total):'<span class="pj-s"><span>'+(r.status==='завершено'?'Готово':'Без чекліста, в роботі')+'</span></span>')+'</button>';
   }
   function pjRender(){
-    var box=$('#pj'); if(!box||!PJ.d) return;
-    if(PJ.open&&pjRel(PJ.open)) return pjRenderOne(pjRel(PJ.open));
+    var box=$('#pj');if(!box||!PJ.d)return;
+    if(PJ.open&&pjRel(PJ.open))return pjRenderOne(pjRel(PJ.open));
     PJ.open='';
-    var act=PJ.d.releases.filter(function(r){return r.status==='активний'}),fin=PJ.d.releases.filter(function(r){return r.status==='завершено'});
-    var h='<div class="pj-head"><h2>Проєкти</h2><button class="btn pri" data-pjnew="1">＋ Випуск</button></div>'+
-      '<div class="seg pj-seg" role="group" aria-label="Що показати"><button data-pjmode="all" aria-pressed="'+(PJ.mode==='all')+'">Усі випуски</button><button data-pjmode="mine" aria-pressed="'+(PJ.mode==='mine')+'">Мої пункти</button></div>';
+    if(PJ.proj!==null)return pjRenderProj(PJ.proj);
+    var F=pjFolders(),act=F.filter(function(p){return p.status!=='завершено'}),fin=F.filter(function(p){return p.status==='завершено'});
+    var h='<div class="pj-head"><h2>Проєкти</h2><button class="btn pri" data-pjpnew="1">＋ Проєкт</button></div>'+
+      '<div class="seg pj-seg" role="group" aria-label="Що показати"><button data-pjmode="all" aria-pressed="'+(PJ.mode==='all')+'">Усі проєкти</button><button data-pjmode="mine" aria-pressed="'+(PJ.mode==='mine')+'">Мої пункти</button></div>';
     if(PJ.mode==='mine'){
       var any=false;
-      act.forEach(function(r){var its=r.items.filter(pjMine);if(!its.length)return;any=true;
-        h+='<div class="pj-grp"><button class="pj-gt" data-pjopen="'+esc(r.id)+'"><b>'+esc(r.title)+'</b><span>'+esc(r.stage||'')+' · '+r.done+'/'+r.total+' ›</span></button>'+its.map(function(it){return pjItem(r,it,true)}).join('')+'</div>'});
-      if(!any) h+='<p class="note">Невідмічених пунктів на вас немає.</p>';
+      F.forEach(function(p){var rs=pjMats(p.name).filter(function(r){return r.status==='активний'&&r.items.some(pjMine)});if(!rs.length)return;any=true;
+        h+='<h3 class="ck-sec">📁 '+esc(p.name)+'</h3>';
+        rs.forEach(function(r){h+='<div class="pj-grp"><button class="pj-gt" data-pjopen="'+esc(r.id)+'"><b>'+(PJ_ICON[r.format]||'')+' '+esc(r.title)+'</b><span>'+esc(r.stage||'')+' · '+r.done+'/'+r.total+' ›</span></button>'+r.items.filter(pjMine).map(function(it){return pjItem(r,it,true)}).join('')+'</div>'})});
+      if(!any)h+='<p class="note">Невідмічених пунктів на вас немає.</p>';
       box.innerHTML=h;return;
     }
-    h+=act.length?'<div class="pj-list">'+act.map(pjCard).join('')+'</div>':'<p class="note">Активних випусків ще немає. Натисніть «＋ Випуск», щоб створити перший.</p>';
-    if(fin.length){h+='<button class="ck-back" data-pjfin="1">'+(PJ.showDone?'▾':'▸')+' Завершені ('+fin.length+')</button>';if(PJ.showDone)h+='<div class="pj-list">'+fin.map(pjCard).join('')+'</div>'}
+    h+=act.length?'<div class="pj-list">'+act.map(pjFolderCard).join('')+'</div>':'<p class="note">Проєктів ще немає. Натисніть «＋ Проєкт», коли виграєте грант чи починаєте нову серію.</p>';
+    if(fin.length){h+='<button class="ck-back" data-pjfin="1">'+(PJ.showDone?'▾':'▸')+' Завершені проєкти ('+fin.length+')</button>';if(PJ.showDone)h+='<div class="pj-list">'+fin.map(pjFolderCard).join('')+'</div>'}
     box.innerHTML=h;
+  }
+  function pjRenderProj(name){
+    var p=pjProj(name)||pjFolders().filter(function(x){return x.name===name})[0]||{name:name,plan:[],desc:'',implicit:true,status:'активний'};
+    var ps=pjPlanStats(p),mats=pjMats(name);
+    var h='<button class="ck-back" data-pjback="1">← Усі проєкти</button><div class="pj-head"><h2>📁 '+esc(p.name)+'</h2>'+(name!==PJ_NOPROJ?'<button class="btn" data-pjpedit="'+esc(p.name)+'">Змінити</button>':'')+'</div>'+
+      (p.desc?'<p class="pj-desc">'+esc(p.desc)+'</p>':'')+(p.status==='завершено'?'<p class="pj-m">Проєкт завершено</p>':'');
+    if(ps.lines.length){
+      h+='<div class="pj-plan"><h3 class="ck-sec" style="margin-top:0">План</h3>'+ps.lines.map(function(l){
+        var ex=l.count&&l.made>l.count?l.made-l.count:0;
+        return '<div class="pj-pl"><div class="pj-s"><span>'+esc(l.name)+'</span><span><b>'+l.ready+'</b> з '+l.count+' готово'+(l.made>l.ready?' · у роботі '+(l.made-l.ready):'')+'</span></div>'+pjBar(l.ready,l.count||1,l.ready>=l.count&&l.count?'ok':'')+
+          (ex?'<span class="pj-x">+'+ex+' перевиконання</span>':'')+'</div>'}).join('')+
+        (ps.over.length?'<div class="pj-pl"><div class="pj-s"><span>Понад план</span><span><b>'+ps.over.filter(pjReady).length+'</b> готово · усього '+ps.over.length+'</span></div></div>':'')+'</div>';
+    }
+    var vid=mats.filter(function(r){return r.format==='відео'}).length,txt=mats.filter(function(r){return r.format==='текст'}).length;
+    h+='<div class="pj-head" style="margin-top:14px"><h3 class="ck-sec" style="margin:0">Матеріали</h3><button class="btn pri" data-pjnew="'+esc(name)+'">＋ Матеріал</button></div>';
+    if(vid&&txt) h+='<div class="seg pj-seg" role="group" aria-label="Формат"><button data-pjfmt="" aria-pressed="'+(!PJ.fmt)+'">Усі</button><button data-pjfmt="відео" aria-pressed="'+(PJ.fmt==='відео')+'">🎬 Відео '+vid+'</button><button data-pjfmt="текст" aria-pressed="'+(PJ.fmt==='текст')+'">📝 Текст '+txt+'</button></div>';
+    var list=mats.filter(function(r){return !PJ.fmt||!(vid&&txt)||r.format===PJ.fmt});
+    var act=list.filter(function(r){return r.status!=='завершено'}),fin=list.filter(function(r){return r.status==='завершено'});
+    act.sort(function(a,b){return (a.date||'9999')<(b.date||'9999')?-1:1});
+    h+=act.length?'<div class="pj-list">'+act.map(function(r){return pjCard(r,ps.extra[r.id])}).join('')+'</div>':'<p class="note">Активних матеріалів немає.</p>';
+    if(fin.length){h+='<button class="ck-back" data-pjfin="1">'+(PJ.showDone?'▾':'▸')+' Завершені ('+fin.length+')</button>';if(PJ.showDone)h+='<div class="pj-list">'+fin.map(function(r){return pjCard(r,ps.extra[r.id])}).join('')+'</div>'}
+    $('#pj').innerHTML=h;
   }
   function pjItem(r,it,compact){
     var who=it.who?pjShort(it.who):'',lab=it.label||'';
@@ -1678,59 +1744,103 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       '<div class="pj-tx"><span>'+esc(it.text)+'</span><small>'+whoTxt+(it.done&&it.done_by?' · ✓ '+esc(pjShort(it.done_by)||'')+(it.done_at?', '+esc(pjWhen(it.done_at)):''):'')+'</small></div>'+
       (compact?'':'<button class="pj-ed" aria-label="Змінити пункт" data-pjedit="'+esc(r.id)+'|'+esc(it.id)+'">⋯</button>')+'</div>';
   }
-  function pjWhen(s){var m=/^(\d{4})-(\d\d)-(\d\d)\s+(\d\d:\d\d)/.exec(s||'');return m?(+m[3])+'.'+m[2]+' '+m[4]:s}
   function pjRenderOne(r){
-    var h='<button class="ck-back" data-pjback="1">← Усі випуски</button>'+
-      '<div class="pj-head"><h2>'+esc(r.title)+'</h2><button class="btn" data-pjrel="'+esc(r.id)+'">Змінити</button></div>'+
-      '<p class="pj-m" style="margin:0">'+esc(r.type)+(r.date?' · вихід '+esc(pjDate(r.date)):' · дату виходу не задано')+(r.status==='завершено'?' · завершено':'')+'</p>'+
-      '<div class="pj-s" style="margin-top:8px"><span>'+(r.stage?'Етап: <b>'+esc(r.stage)+'</b>':'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></div>'+pjBar(r)+
+    var pn=r.project||PJ_NOPROJ;
+    var h='<button class="ck-back" data-pjtoproj="'+esc(pn)+'">← '+esc(pn)+'</button>'+
+      '<div class="pj-head"><h2>'+(PJ_ICON[r.format]||'')+' '+esc(r.title)+'</h2><button class="btn" data-pjrel="'+esc(r.id)+'">Змінити</button></div>'+
+      '<p class="pj-m" style="margin:0">'+esc(r.type)+(r.plan?' · '+esc(r.plan):' · понад план')+(r.date?' · вихід '+esc(pjDate(r.date)):' · дату виходу не задано')+(r.status==='завершено'?' · завершено':'')+'</p>';
+    if(r.total) h+='<div class="pj-s" style="margin-top:8px"><span>'+(r.stage?'Етап: <b>'+esc(r.stage)+'</b>':'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></div>'+pjBar(r.done,r.total)+
       '<div class="pj-stg">'+r.stages.map(function(s){var its=r.items.filter(function(x){return x.stage===s}),d=its.filter(function(x){return x.done}).length;
-        return '<span class="'+(d===its.length?'ok':s===r.stage?'cur':'')+'">'+esc(s)+' '+d+'/'+its.length+'</span>'}).join('')+'</div><div class="pj-cols">';
+        return '<span class="'+(d===its.length?'ok':s===r.stage?'cur':'')+'">'+esc(s)+' '+d+'/'+its.length+'</span>'}).join('')+'</div>';
+    h+='<div class="pj-cols">';
     r.stages.forEach(function(s){
       var its=r.items.filter(function(x){return x.stage===s});
-      h+='<div class="pj-col"><h3 class="ck-sec">'+esc(s)+'</h3>'+its.map(function(it){return pjItem(r,it)}).join('')+
-        '<button class="pj-add" data-pjadd="'+esc(r.id)+'|'+esc(s)+'">＋ Пункт</button></div>';
+      h+='<div class="pj-col"><h3 class="ck-sec">'+esc(s)+'</h3>'+its.map(function(it){return pjItem(r,it)}).join('')+'<button class="pj-add" data-pjadd="'+esc(r.id)+'|'+esc(s)+'">＋ Пункт</button></div>';
     });
-    h+='</div><div class="acts">'+(r.status==='активний'?'<button class="btn" data-pjstatus="'+esc(r.id)+'|завершено">Завершити випуск</button>':'<button class="btn" data-pjstatus="'+esc(r.id)+'|активний">Повернути в роботу</button>')+'</div>';
+    if(!r.stages.length) h+='<div class="pj-col"><p class="pj-m">Чекліста немає. Можна додати пункти вручну.</p><button class="pj-add" data-pjadd="'+esc(r.id)+'|Робота">＋ Пункт</button></div>';
+    h+='</div><div class="acts">'+(r.status==='активний'?'<button class="btn" data-pjstatus="'+esc(r.id)+'|завершено">'+(r.total?'Завершити':'Готово, завершити')+'</button>':'<button class="btn" data-pjstatus="'+esc(r.id)+'|активний">Повернути в роботу</button>')+'</div>';
     $('#pj').innerHTML=h;
   }
   function pjPeopleOpts(sel,blank){return '<option value="">'+esc(blank||'—')+'</option>'+(PJ.d.people||[]).map(function(p){return '<option value="'+p.id+'"'+(+sel===+p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')}
   function pjRoleFields(labels,roles){
-    var anyL=['вся команда','хто за кадром','будь-хто'];
-    return labels.filter(function(l){return anyL.indexOf(l.toLowerCase())<0}).map(function(l,i){
+    return labels.filter(function(l){return PJ_ANY.indexOf(l.toLowerCase())<0}).map(function(l,i){
       return '<div class="fld"><label for="pr-'+i+'">'+esc(l)+'</label><select id="pr-'+i+'" data-role="'+esc(l)+'">'+pjPeopleOpts(roles[l],'Оберіть людину')+'</select></div>'}).join('');
   }
   function pjReadRoles(){var o={};$$('#box [data-role]').forEach(function(s){if(s.value)o[s.dataset.role]=+s.value});return o}
-  function pjNew(){
-    var T=PJ.d.types||[];if(!T.length){toast('Шаблонів ще немає. Додайте їх у вкладку «Шаблони чеклістів».');return}
-    openSheet('<h2>Новий випуск</h2><div class="form">'+
-      '<div class="fld"><label for="pn-type">Тип (шаблон чекліста)</label><select id="pn-type">'+T.map(function(t){return '<option value="'+esc(t.name)+'">'+esc(t.name)+' · '+t.count+' пунктів</option>'}).join('')+'</select></div>'+
-      '<div class="fld"><label for="pn-title">Назва</label><input id="pn-title" type="text" maxlength="120" placeholder="Наприклад: Подкаст 12"></div>'+
-      '<div class="fld"><label for="pn-count">Скільки випусків створити</label><select id="pn-count">'+[1,2,3,4,5,6].map(function(n){return '<option>'+n+'</option>'}).join('')+'</select><p class="hint" id="pn-hint"></p></div>'+
-      '<div class="fld"><label for="pn-date">Дата виходу (необовʼязково)</label><input id="pn-date" type="date"></div>'+
-      '<h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><p class="hint">Ролі з шаблону. Їх можна змінити й пізніше, у кожному випуску окремо.</p><div id="pn-roles" class="form"></div>'+
-      '<p class="err" id="pn-err" hidden></p><div class="acts"><button class="btn pri" id="pn-ok" data-pjcreate="1">Створити</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
-    pjNewSync();
+  /* ---- проєкт: створити / змінити ---- */
+  function pjPlanRow(l){return '<div class="pj-prow"><input type="text" maxlength="80" placeholder="Напр.: Відео на YouTube" value="'+esc(l.name||'')+'" data-pln="1"><input type="number" min="0" max="999" inputmode="numeric" value="'+esc(l.count==null?'':l.count)+'" data-plc="1" aria-label="Скільки"><button class="pj-ed" data-pjplrm="1" aria-label="Прибрати рядок">✕</button></div>'}
+  function pjProjForm(name){
+    var p=name?(pjProj(name)||{name:name,desc:'',plan:[],roles:{}}):{name:'',desc:'',plan:[{name:'Відео на YouTube',count:''},{name:'Рілс',count:''},{name:'Матеріали на сайт',count:''}],roles:{}};
+    var roles={};Object.keys(PJ.d.role_defaults||{}).forEach(function(k){roles[k]=PJ.d.role_defaults[k]});Object.keys(p.roles||{}).forEach(function(k){roles[k]=p.roles[k]});
+    openSheet('<h2>'+(name?esc(name):'Новий проєкт')+'</h2><div class="form">'+
+      (name?'':'<div class="fld"><label for="pp-name">Назва</label><input id="pp-name" type="text" maxlength="120" list="pp-known" placeholder="Напр.: ВПО"><datalist id="pp-known">'+(PJ.d.known_projects||[]).map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist><p class="hint">Можна взяти назву зі списку проєктів Бучарика або вписати нову.</p></div>')+
+      '<div class="fld"><label for="pp-desc">Опис (необовʼязково)</label><textarea id="pp-desc" rows="2" maxlength="1000" placeholder="Грант, донор, строки">'+esc(p.desc)+'</textarea></div>'+
+      '<div class="fld"><label>План: що має бути в проєкті</label><div id="pp-plan">'+(p.plan.length?p.plan:[{name:'',count:''}]).map(pjPlanRow).join('')+'</div><button class="pj-add" data-pjpladd="1">＋ Рядок плану</button><p class="hint">Зроблене понад кількість позначиться як перевиконання.</p></div>'+
+      '<h3 class="ck-sec" style="margin:4px 0 0">Люди за замовчуванням</h3><p class="hint">Нові матеріали беруть людей звідси. У кожному матеріалі їх можна змінити.</p><div class="form">'+pjRoleFields(PJ.d.labels||[],roles)+'</div>'+
+      '<p class="err" id="pp-err" hidden></p><div class="acts"><button class="btn pri" id="pp-ok" data-pjpsave="'+esc(name||'')+'">Зберегти</button>'+
+      (name&&p.status!=='завершено'&&pjProj(name)?'<button class="btn" data-pjpstatus="'+esc(name)+'|завершено">Завершити проєкт</button>':'')+
+      (name&&p.status==='завершено'?'<button class="btn" data-pjpstatus="'+esc(name)+'|активний">Повернути в роботу</button>':'')+
+      '<button class="btn" data-sub="cancel">Скасувати</button></div></div>');
   }
-  function pjNewSync(){
-    var t=(PJ.d.types||[]).filter(function(x){return x.name===$('#pn-type').value})[0];if(!t)return;
-    $('#pn-roles').innerHTML=pjRoleFields(t.labels,t.roles||{})||'<p class="hint">У шаблоні немає ролей.</p>';
-    var n=+$('#pn-count').value,tt=($('#pn-title').value||t.name).trim(),m=/^(.*?)(\d+)\s*$/.exec(tt),names=[];
+  function pjProjSave(name,patch,msg){
+    var body=patch;
+    if(!body){
+      var nm=name||($('#pp-name').value||'').trim(),er=$('#pp-err');
+      if(!nm){er.textContent='Напишіть назву проєкту.';er.hidden=false;return}
+      var plan=[];$$('#pp-plan .pj-prow').forEach(function(r){var n=r.querySelector('[data-pln]').value.trim();if(n)plan.push({name:n.replace(/:/g,' '),count:+r.querySelector('[data-plc]').value||0})});
+      body={name:nm,desc:$('#pp-desc').value.trim(),plan:plan,roles:pjReadRoles()};
+    }
+    pjPost('/api/release/project',body).then(function(){
+      var p=pjProj(body.name);if(!p){p={name:body.name,desc:'',plan:[],roles:{},status:'активний',created:'99'};PJ.d.projects.push(p)}
+      ['desc','plan','roles','status'].forEach(function(k){if(k in body)p[k]=body[k]});
+      closeSheet();toast(msg||'Збережено');PJ.proj=body.name;PJ.open='';pjRender();window.scrollTo(0,0);if(LIVE)pjShow(true);
+    }).catch(function(e){toast((e&&e.note)||'Не вдалося зберегти. Спробуйте ще раз.')});
+  }
+  /* ---- матеріал: створити ---- */
+  function pjNew(project){
+    var T=(PJ.d.types||[]).concat([{name:PJ_NOTPL,count:0,format:'',labels:[],roles:{}}]);
+    var p=pjProj(project);
+    var folders=pjFolders().filter(function(x){return x.name!==PJ_NOPROJ}).map(function(x){return x.name});
+    openSheet('<h2>Новий матеріал</h2><div class="form">'+
+      '<div class="fld"><label for="pn-proj">Проєкт</label><select id="pn-proj">'+folders.map(function(n){return '<option'+(n===project?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value=""'+(project===PJ_NOPROJ||!project?' selected':'')+'>'+PJ_NOPROJ+'</option></select></div>'+
+      '<div class="fld"><label for="pn-type">Тип (чекліст)</label><select id="pn-type">'+T.map(function(t){return '<option value="'+esc(t.name)+'">'+(PJ_ICON[t.format]||'')+' '+esc(t.name)+(t.count?' · '+t.count+' пунктів':'')+'</option>'}).join('')+'</select></div>'+
+      '<div class="fld" id="pn-fmtbox" hidden><label for="pn-fmt">Формат</label><select id="pn-fmt"><option value="відео">🎬 Відео</option><option value="текст">📝 Текст</option><option value="інше">📎 Інше</option></select></div>'+
+      '<div class="fld" id="pn-planbox"><label for="pn-plan">У рахунок плану</label><select id="pn-plan"></select></div>'+
+      '<div class="fld"><label for="pn-title">Назва</label><input id="pn-title" type="text" maxlength="120" placeholder="Напр.: ВПО 3 або Подкаст 12"></div>'+
+      '<div class="fld"><label for="pn-count">Скільки створити</label><select id="pn-count">'+[1,2,3,4,5,6,8,10].map(function(n){return '<option>'+n+'</option>'}).join('')+'</select><p class="hint" id="pn-hint"></p></div>'+
+      '<div class="fld"><label for="pn-date">Дата виходу (необовʼязково)</label><input id="pn-date" type="date"></div>'+
+      '<div id="pn-rolebox"><h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><div id="pn-roles" class="form"></div></div>'+
+      '<p class="err" id="pn-err" hidden></p><div class="acts"><button class="btn pri" id="pn-ok" data-pjcreate="1">Створити</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
+    pjNewSync(true);
+  }
+  function pjNewSync(full){
+    var tn=$('#pn-type').value,t=(PJ.d.types||[]).filter(function(x){return x.name===tn})[0],p=pjProj($('#pn-proj').value);
+    $('#pn-fmtbox').hidden=!!t;
+    if(full){
+      var lines=(p&&p.plan)||[];
+      $('#pn-plan').innerHTML=lines.map(function(l){return '<option value="'+esc(l.name)+'">'+esc(l.name)+(l.count?' (план '+l.count+')':'')+'</option>'}).join('')+'<option value="">Понад план</option>';
+      $('#pn-planbox').hidden=!lines.length;
+    }
+    var roles={};[PJ.d.role_defaults||{},(t&&t.roles)||{},(p&&p.roles)||{}].forEach(function(o){Object.keys(o).forEach(function(k){roles[k]=o[k]})});
+    var cur=pjReadRoles();Object.keys(cur).forEach(function(k){roles[k]=cur[k]});
+    var rf=t?pjRoleFields(t.labels,roles):'';$('#pn-roles').innerHTML=rf;$('#pn-rolebox').hidden=!rf;
+    var n=+$('#pn-count').value,tt=($('#pn-title').value||tn).trim(),m=/^(.*?)(\d+)\s*$/.exec(tt),names=[];
     for(var k=0;k<n;k++)names.push(n===1?tt:m?m[1]+(+m[2]+k):tt+' '+(k+1));
-    $('#pn-hint').textContent=n>1?'Буде: '+names.join(', ')+'. Дата виходу — для першого, інші задасте в кожному випуску.':'';
+    $('#pn-hint').textContent=n>1?'Буде: '+names.join(', ')+'. Дата виходу — для першого.':'';
   }
   function pjCreate(){
-    var b={type:$('#pn-type').value,title:$('#pn-title').value.trim(),count:+$('#pn-count').value,date:$('#pn-date').value,roles:pjReadRoles()};
-    var er=$('#pn-err');if(!b.title){er.textContent='Напишіть назву випуску.';er.hidden=false;return}
+    var tn=$('#pn-type').value,t=(PJ.d.types||[]).filter(function(x){return x.name===tn})[0];
+    var b={type:tn,project:$('#pn-proj').value,plan:$('#pn-planbox').hidden?'':$('#pn-plan').value,format:t?t.format:$('#pn-fmt').value,title:$('#pn-title').value.trim(),count:+$('#pn-count').value,date:$('#pn-date').value,roles:pjReadRoles()};
+    var er=$('#pn-err');if(!b.title){er.textContent='Напишіть назву.';er.hidden=false;return}
     $('#pn-ok').disabled=true;
     if(!LIVE){
-      var t=PJ.d.types.filter(function(x){return x.name===b.type})[0],m=/^(.*?)(\d+)\s*$/.exec(b.title);
-      for(var k=0;k<b.count;k++){var n=0;PJ.d.releases.unshift(pjView({id:'n'+Date.now()+k,type:b.type,title:b.count===1?b.title:m?m[1]+(+m[2]+k):b.title+' '+(k+1),date:k?'':b.date,roles:b.roles,by:PJ.d.me,created:'9',status:'активний',
-        items:(t.name==='Подкаст'?pjDemo().releases[0].items:[{stage:t.stages[0],text:'Перший пункт шаблону',label:t.labels[0]||''}]).map(function(x){n++;return {id:String(n),stage:x.stage,text:x.text,label:x.label,resp:0,done:false,done_by:0,done_at:''}})}))}
-      closeSheet();toast(b.count>1?'Створено випусків: '+b.count:'Випуск створено');pjRender();return;
+      var m=/^(.*?)(\d+)\s*$/.exec(b.title),tpl=(PJ.d._tpl||{})[tn]||(t?[[t.stages[0]||'Робота',[['Перший пункт шаблону',t.labels[0]||'']]]]:[]);
+      for(var k=0;k<b.count;k++){var n=0,items=[];tpl.forEach(function(s){s[1].forEach(function(x){n++;items.push({id:String(n),stage:s[0],text:x[0],label:x[1],resp:0,done:false,done_by:0,done_at:''})})});
+        PJ.d.releases.push(pjView({id:'n'+Date.now()+k,type:tn,title:b.count===1?b.title:m?m[1]+(+m[2]+k):b.title+' '+(k+1),date:k?'':b.date,roles:b.roles,by:PJ.d.me,created:'9'+k,status:'активний',project:b.project,plan:b.plan,format:b.format,items:items}))}
+      closeSheet();toast(b.count>1?'Створено матеріалів: '+b.count:'Матеріал створено');PJ.proj=b.project||PJ_NOPROJ;pjRender();return;
     }
     ckApi('/api/release',b).then(function(r){if(!r.ok){er.textContent=r.note||'Не вдалося зберегти.';er.hidden=false;$('#pn-ok').disabled=false;return}
-      closeSheet();toast(r.note||'Готово');pjShow(true)}).catch(function(){er.textContent='Не вдалося зберегти. Спробуйте ще раз.';er.hidden=false;$('#pn-ok').disabled=false});
+      closeSheet();toast(r.note||'Готово');PJ.proj=b.project||PJ_NOPROJ;pjShow(true)}).catch(function(){er.textContent='Не вдалося зберегти. Спробуйте ще раз.';er.hidden=false;$('#pn-ok').disabled=false});
   }
   function pjTick(rid,iid){
     var r=pjRel(rid);if(!r)return;var it=r.items.filter(function(x){return x.id===iid})[0];if(!it)return;
@@ -1742,11 +1852,12 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function pjItemForm(rid,iid,stage){
     var r=pjRel(rid);if(!r)return;var it=iid?r.items.filter(function(x){return x.id===iid})[0]:{text:'',label:'',resp:0,stage:stage};if(!it)return;
     var labels=[];r.items.forEach(function(x){if(x.label&&labels.indexOf(x.label)<0)labels.push(x.label)});
+    var stages=r.stages.length?r.stages:[stage];
     openSheet('<h2>'+(iid?'Пункт':'Новий пункт')+'</h2><div class="form">'+
       '<div class="fld"><label for="pi-text">Що зробити</label><textarea id="pi-text" rows="3" maxlength="400">'+esc(it.text)+'</textarea></div>'+
-      '<div class="fld"><label for="pi-stage">Етап</label><select id="pi-stage"'+(iid?' disabled':'')+'>'+r.stages.map(function(s){return '<option'+(s===it.stage?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></div>'+
-      '<div class="fld"><label for="pi-label">Роль</label><select id="pi-label"><option value="">—</option>'+labels.map(function(l){return '<option'+(l===it.label?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select></div>'+
-      '<div class="fld"><label for="pi-resp">Відповідальний у цьому випуску</label><select id="pi-resp">'+pjPeopleOpts(it.resp,'За роллю')+'</select><p class="hint">«За роллю» — людина, яку обрано для ролі в цьому випуску.</p></div>'+
+      '<div class="fld"><label for="pi-stage">Етап</label><select id="pi-stage"'+(iid?' disabled':'')+'>'+stages.map(function(s){return '<option'+(s===it.stage?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></div>'+
+      (labels.length?'<div class="fld"><label for="pi-label">Роль</label><select id="pi-label"><option value="">—</option>'+labels.map(function(l){return '<option'+(l===it.label?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select></div>':'<input type="hidden" id="pi-label" value="">')+
+      '<div class="fld"><label for="pi-resp">Відповідальний у цьому матеріалі</label><select id="pi-resp">'+pjPeopleOpts(it.resp,labels.length?'За роллю':'—')+'</select></div>'+
       '<p class="err" id="pi-err" hidden></p><div class="acts"><button class="btn pri" data-pjisave="'+esc(rid)+'|'+esc(iid||'')+'">Зберегти</button>'+(iid?'<button class="btn" data-pjidel="'+esc(rid)+'|'+esc(iid)+'">Прибрати пункт</button>':'')+'<button class="btn" data-sub="cancel">Скасувати</button></div></div>');
   }
   function pjItemSave(rid,iid,del){
@@ -1757,38 +1868,51 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       if(del) r.items=r.items.filter(function(x){return x.id!==iid});
       else if(iid){var it=r.items.filter(function(x){return x.id===iid})[0];it.text=body.text;it.label=body.label;it.resp=body.resp}
       else {var n=0;r.items.forEach(function(x){n=Math.max(n,+x.id||0)});r.items.push({id:String(n+1),stage:body.stage,text:body.text,label:body.label,resp:body.resp,done:false,done_by:0,done_at:''});
-        var ord=r.stages;r.items.sort(function(a,b){return ord.indexOf(a.stage)-ord.indexOf(b.stage)||(+a.id)-(+b.id)})}
-      pjView(r);closeSheet();toast(del?'Пункт прибрано':'Збережено');pjRender();
-      if(LIVE) pjShow(true);
+        var ord=r.stages.slice();if(ord.indexOf(body.stage)<0)ord.push(body.stage);r.items.sort(function(a,b){return ord.indexOf(a.stage)-ord.indexOf(b.stage)||(+a.id)-(+b.id)})}
+      pjView(r);closeSheet();toast(del?'Пункт прибрано':'Збережено');pjRender();if(LIVE)pjShow(true);
     }).catch(function(e){toast((e&&e.note)||'Не вдалося зберегти. Спробуйте ще раз.')});
   }
   function pjRelForm(rid){
     var r=pjRel(rid);if(!r)return;
     var labels=[];r.items.forEach(function(x){if(x.label&&labels.indexOf(x.label)<0)labels.push(x.label)});
+    var p=pjProj(r.project),lines=(p&&p.plan)||[];
+    var folders=pjFolders().filter(function(x){return x.name!==PJ_NOPROJ}).map(function(x){return x.name});
     openSheet('<h2>'+esc(r.title)+'</h2><div class="form">'+
       '<div class="fld"><label for="pe-title">Назва</label><input id="pe-title" type="text" maxlength="120" value="'+esc(r.title)+'"></div>'+
       '<div class="fld"><label for="pe-date">Дата виходу</label><input id="pe-date" type="date" value="'+esc(r.date)+'"></div>'+
-      '<h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><div class="form">'+(pjRoleFields(labels,r.roles||{})||'<p class="hint">Ролей немає.</p>')+'</div>'+
-      '<p class="err" id="pe-err" hidden></p><div class="acts"><button class="btn pri" data-pjrsave="'+esc(rid)+'">Зберегти</button><button class="btn" data-pjdel="'+esc(rid)+'">Видалити випуск</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
+      '<div class="fld"><label for="pe-proj">Проєкт</label><select id="pe-proj">'+folders.map(function(n){return '<option'+(n===r.project?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value=""'+(!r.project?' selected':'')+'>'+PJ_NOPROJ+'</option></select></div>'+
+      (lines.length?'<div class="fld"><label for="pe-plan">У рахунок плану</label><select id="pe-plan">'+lines.map(function(l){return '<option'+(l.name===r.plan?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'<option value=""'+(!r.plan?' selected':'')+'>Понад план</option></select></div>':'')+
+      (labels.length?'<h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><div class="form">'+pjRoleFields(labels,r.roles||{})+'</div>':'')+
+      '<p class="err" id="pe-err" hidden></p><div class="acts"><button class="btn pri" data-pjrsave="'+esc(rid)+'">Зберегти</button><button class="btn" data-pjdel="'+esc(rid)+'">Видалити</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
   }
   function pjRelSave(rid,patch,msg){
     var r=pjRel(rid);if(!r)return;
-    if(!patch){patch={title:$('#pe-title').value.trim(),date:$('#pe-date').value,roles:pjReadRoles()};
+    if(!patch){patch={title:$('#pe-title').value.trim(),date:$('#pe-date').value,roles:pjReadRoles(),project:$('#pe-proj').value};
+      var pl=$('#pe-plan');patch.plan=pl&&patch.project===r.project?pl.value:(patch.project===r.project?r.plan:'');
       if(!patch.title){var er=$('#pe-err');er.textContent='Назва не може бути порожньою.';er.hidden=false;return}}
     patch.id=rid;
     pjPost('/api/release/edit',patch).then(function(){
       if(patch.status==='видалено'){PJ.d.releases=PJ.d.releases.filter(function(x){return x.id!==rid});PJ.open=''}
-      else{['title','date','roles','status'].forEach(function(k){if(k in patch)r[k]=patch[k]});pjView(r)}
+      else{['title','date','roles','status','project','plan'].forEach(function(k){if(k in patch)r[k]=patch[k]});pjView(r)}
       closeSheet();toast(msg||'Збережено');pjRender();if(LIVE)pjShow(true);
     }).catch(function(e){toast((e&&e.note)||'Не вдалося зберегти. Спробуйте ще раз.')});
   }
   document.addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(!b||!PJ.d)return;var ds=b.dataset,p;
-    if(ds.pjopen){PJ.open=ds.pjopen;pjRender();window.scrollTo(0,0)}
-    else if(ds.pjback){PJ.open='';pjRender();window.scrollTo(0,0)}
+    if(ds.pjproj){PJ.proj=ds.pjproj;PJ.fmt='';PJ.showDone=false;pjRender();window.scrollTo(0,0)}
+    else if(ds.pjtoproj){PJ.open='';PJ.proj=ds.pjtoproj;pjRender();window.scrollTo(0,0)}
+    else if(ds.pjopen){PJ.open=ds.pjopen;pjRender();window.scrollTo(0,0)}
+    else if(ds.pjback){PJ.proj=null;PJ.open='';PJ.showDone=false;pjRender();window.scrollTo(0,0)}
     else if(ds.pjmode){PJ.mode=ds.pjmode;pjRender()}
+    else if(ds.pjfmt!==undefined){PJ.fmt=ds.pjfmt;pjRender()}
     else if(ds.pjfin){PJ.showDone=!PJ.showDone;pjRender()}
-    else if(ds.pjnew){pjNew()}
+    else if(ds.pjpnew){pjProjForm('')}
+    else if(ds.pjpedit){pjProjForm(ds.pjpedit)}
+    else if(ds.pjpsave!==undefined){pjProjSave(ds.pjpsave)}
+    else if(ds.pjpstatus){p=ds.pjpstatus.split('|');pjProjSave(p[0],{name:p[0],status:p[1]},p[1]==='завершено'?'Проєкт завершено':'Проєкт знову в роботі')}
+    else if(ds.pjpladd){$('#pp-plan').insertAdjacentHTML('beforeend',pjPlanRow({name:'',count:''}))}
+    else if(ds.pjplrm){b.closest('.pj-prow').remove()}
+    else if(ds.pjnew){pjNew(ds.pjnew)}
     else if(ds.pjcreate){pjCreate()}
     else if(ds.pjtick){p=ds.pjtick.split('|');pjTick(p[0],p[1])}
     else if(ds.pjedit){p=ds.pjedit.split('|');pjItemForm(p[0],p[1])}
@@ -1797,10 +1921,10 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.pjidel){p=ds.pjidel.split('|');pjItemSave(p[0],p[1],true)}
     else if(ds.pjrel){pjRelForm(ds.pjrel)}
     else if(ds.pjrsave){pjRelSave(ds.pjrsave)}
-    else if(ds.pjstatus){p=ds.pjstatus.split('|');pjRelSave(p[0],{status:p[1]},p[1]==='завершено'?'Випуск завершено':'Випуск знову в роботі')}
-    else if(ds.pjdel){if(ds.confirm==='1')pjRelSave(ds.pjdel,{status:'видалено'},'Випуск видалено');else{ds.confirm='1';b.textContent='Точно видалити? Ще раз'}}
+    else if(ds.pjstatus){p=ds.pjstatus.split('|');pjRelSave(p[0],{status:p[1]},p[1]==='завершено'?'Завершено':'Знову в роботі')}
+    else if(ds.pjdel){if(ds.confirm==='1')pjRelSave(ds.pjdel,{status:'видалено'},'Видалено');else{ds.confirm='1';b.textContent='Точно видалити? Ще раз'}}
   });
-  document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='pn-type'||id==='pn-count')pjNewSync()});
+  document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='pn-type'||id==='pn-count')pjNewSync();if(id==='pn-proj')pjNewSync(true)});
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='pn-title')pjNewSync()});
   var HOME_DEMO={date:'2026-10-13',quote:'Кожен текст, який ви сьогодні напишете, хтось прочитає. Пишіть так, ніби від цього залежить чийсь день.',events:[{id:'d1',project:'Подкаст',title:'Вихід подкасту, епізод 4',time:'19:30',place:''}],birthdays:[]};
   (function(){ /* тестові картки задач для Головної й Команди */
@@ -2285,6 +2409,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     st.view=v;
     tilesBuild();
     $$('nav button').forEach(function(x){x.setAttribute('aria-selected',x.dataset.v===v)});
+    var nb=$('nav button[data-v="'+v+'"]'),ni=$('nav .in');if(nb&&ni&&ni.scrollWidth>ni.clientWidth){var l=nb.offsetLeft-ni.offsetLeft;if(l<ni.scrollLeft||l+nb.offsetWidth>ni.scrollLeft+ni.clientWidth)ni.scrollTo({left:l-(ni.clientWidth-nb.offsetWidth)/2,behavior:'smooth'})}
     ['home','stats','cal','week','pj','team','exp','wk','ck','shop','grants'].forEach(function(n){$('#v-'+n).hidden=n!==v});
     if(v==='ck') ckShow();
     if(v==='pj') pjShow();
