@@ -1780,6 +1780,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       '<p class="err" id="pp-err" hidden></p><div class="acts"><button class="btn pri" id="pp-ok" data-pjpsave="'+esc(name||'')+'">Зберегти</button>'+
       (name&&p.status!=='завершено'&&pjProj(name)?'<button class="btn" data-pjpstatus="'+esc(name)+'|завершено">Завершити проєкт</button>':'')+
       (name&&p.status==='завершено'?'<button class="btn" data-pjpstatus="'+esc(name)+'|активний">Повернути в роботу</button>':'')+
+      (name?'<button class="btn" data-pjpdel="'+esc(name)+'">Видалити проєкт</button>':'')+
       '<button class="btn" data-sub="cancel">Скасувати</button></div></div>');
   }
   function pjProjSave(name,patch,msg){
@@ -1791,6 +1792,11 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       body={name:nm,desc:$('#pp-desc').value.trim(),plan:plan,roles:pjReadRoles()};
     }
     pjPost('/api/release/project',body).then(function(){
+      if(body.status==='видалено'){
+        PJ.d.projects=(PJ.d.projects||[]).filter(function(x){return x.name!==body.name});
+        PJ.d.releases=(PJ.d.releases||[]).filter(function(x){return (x.project||PJ_NOPROJ)!==body.name});
+        closeSheet();toast(msg||'Проєкт видалено');PJ.proj=null;PJ.open='';pjRender();window.scrollTo(0,0);if(LIVE)pjShow(true);return;
+      }
       var p=pjProj(body.name);if(!p){p={name:body.name,desc:'',plan:[],roles:{},status:'активний',created:'99'};PJ.d.projects.push(p)}
       ['desc','plan','roles','status'].forEach(function(k){if(k in body)p[k]=body[k]});
       closeSheet();toast(msg||'Збережено');PJ.proj=body.name;PJ.open='';pjRender();window.scrollTo(0,0);if(LIVE)pjShow(true);
@@ -1910,6 +1916,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     else if(ds.pjpedit){pjProjForm(ds.pjpedit)}
     else if(ds.pjpsave!==undefined){pjProjSave(ds.pjpsave)}
     else if(ds.pjpstatus){p=ds.pjpstatus.split('|');pjProjSave(p[0],{name:p[0],status:p[1]},p[1]==='завершено'?'Проєкт завершено':'Проєкт знову в роботі')}
+    else if(ds.pjpdel){var nm=ds.pjpdel,cnt=pjMats(nm).length;if(ds.confirm==='1')pjProjSave(nm,{name:nm,status:'видалено'},'Проєкт видалено');else{ds.confirm='1';b.textContent=cnt?'Видалити разом із матеріалами ('+cnt+')? Ще раз':'Точно видалити? Ще раз'}}
     else if(ds.pjpladd){$('#pp-plan').insertAdjacentHTML('beforeend',pjPlanRow({name:'',count:''}))}
     else if(ds.pjplrm){b.closest('.pj-prow').remove()}
     else if(ds.pjnew){pjNew(ds.pjnew)}
