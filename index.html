@@ -163,6 +163,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   .hm-wx{font-size:20px;font-weight:600;margin:0 0 14px}
   .hm-logo{width:88px;height:88px;min-width:88px;object-fit:contain;border-radius:12px;background:#000;display:block}
   .hm-work{width:100%;margin:0 0 18px;padding:14px;font-size:16px}
+  .hm-btns{display:flex;gap:10px}.hm-btns .hm-work{flex:1;min-width:0}
   .hm-cd{border:1px solid var(--accent);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--surface)}
   .hm-cd-l{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
   .hm-cd-n{font-size:26px;font-weight:700;color:var(--accent);margin:4px 0}
@@ -1480,7 +1481,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       '<p class="hint">Обовʼязкові: тематика, імʼя і хоча б один контакт.</p><p class="err" id="f-err" hidden></p>'+
       '<div class="acts"><button class="btn pri" id="f-ok" data-xpsave="1">Зберегти</button><button class="btn" data-sub="cancel">Скасувати</button></div>');
   }
-  function wkForm(){
+  /* Стара форма «Зроблена робота» (вкладка «Роботи»). З 18.12 кнопку «Що я зробив?» веде форма виконаної задачі (wkForm('done')) */
+  function workForm(){
     var W=D.wk||{projects:[],types:[]};
     if(!W.projects.length){toast('У вас немає проєктів для відмітки робіт.');return}
     function chips(arr,key){return arr.map(function(x){return '<button type="button" class="chip" data-'+key+'="'+esc(x)+'" aria-pressed="false">'+esc(x)+'</button>'}).join('')}
@@ -1627,10 +1629,10 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       html+=h.birthdays.map(function(b,i){return '<div class="hm-bd"><img class="hm-ph" id="hm-bd'+i+'" alt="" hidden><span class="hm-ph hm-fb">🎂</span><div><div class="hm-t">'+esc(b.name)+'</div><div class="hm-sub">'+esc(b.greeting)+'</div></div></div>'}).join('');
     }
     if(ceo){
-      html+='<button class="btn pri addbtn hm-work" data-wknew="1" style="width:100%;margin-bottom:14px">＋ '+esc(h.work_label||'Що я зробив?')+'</button>';
+      html+='<button class="btn pri addbtn hm-work" data-wknew="done" style="width:100%;margin-bottom:14px">＋ '+esc(h.work_label||'Що я зробив?')+'</button>';
       html+='<div class="chips" style="margin-bottom:14px">'+(me0.can_task?'<button class="btn pri" data-add="task">＋ Поставити задачу</button>':'')+(me0.can_event?'<button class="btn pri" data-add="event">＋ Створити подію</button>':'')+'</div>'+'<button class="btn" style="width:100%;margin-bottom:14px" onclick="location.href=\'archive.html\'">📚 Архів статей</button>';
     } else {
-      html+='<button class="btn pri addbtn hm-work" data-wknew="1">＋ '+esc(h.work_label||'Що я зробив?')+'</button>';
+      html+='<div class="hm-btns"><button class="btn pri addbtn hm-work" data-wknew="done">＋ '+esc(h.work_label||'Що я зробив?')+'</button><button class="btn addbtn hm-work" data-wknew="task">＋ Поставити задачу</button></div>';
     }
     if(h.next_event){var ne=h.next_event,left=ne.days>0?ne.days+' дн. '+ne.hours+' год':(ne.hours>0?ne.hours+' год '+ne.minutes+' хв':ne.minutes+' хв');
       html+='<div class="hm-cd"><div class="hm-cd-l">До найближчої події</div><div class="hm-cd-n">'+left+'</div><div class="hm-sub">'+esc(ne.title)+' · '+esc(ne.project)+' · '+esc(ne.date)+', '+esc(ne.time)+'</div></div>';}
@@ -1839,8 +1841,27 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function wkWhoChips(d,sel){
     return '<div class="fld"><label>Кому задача (можна кілька)</label><div class="chips wk-tags"><button type="button" class="chip wk-all" data-wpall="wpwhoa">Усі</button>'+d.people.map(function(p){return '<button type="button" class="chip" data-wpwhoa="'+p.id+'" aria-pressed="'+(sel.indexOf(p.id)>=0)+'">'+esc(p.name.split(' ')[0])+' '+esc((p.name.split(' ')[1]||'').charAt(0))+'.'+(p.id===d.me?' (я)':'')+'</button>'}).join('')+'</div></div>';
   }
-  function wkForm(){
-    var d=WK.data;if(!d)return;
+  /* Дані тижня для форми: відкритий тиждень (для «＋ Задача» у «Тижні») або поточний (з «Головної», для «Що я зробив?») */
+  function wkFormData(cur,cb){
+    var d=WK.data,now=wkIso(wkMon(new Date()));
+    if(d&&(!cur||d.week===d.cur)) return cb(d);
+    if(!LIVE) return cb(wkDemo(now));
+    toast('Завантажую…');
+    api('/api/week?w='+now).then(function(r){cset('/api/week?w='+now,r);cb(r)}).catch(function(){toast('Не вдалося завантажити тиждень. Спробуйте ще раз.')});
+  }
+  function wkForm(done){wkFormData(!!done,function(d){WK.form=d;if(done)wkDoneForm(d);else wkTaskForm(d)})}
+  function wkDoneForm(d){
+    var today=wkIso(new Date()),sun=wkAdd(d.week,6),mx=today<sun?today:sun;
+    openSheet('<h2>Що я зробив(ла)</h2><div class="form">'+
+      '<div class="fld"><label for="wf-t">Що зроблено</label><input id="wf-t" type="text" maxlength="300" placeholder="Наприклад: змонтувала відео про ВПО"></div>'+
+      '<div class="fld"><label for="wf-d">Коли зроблено</label><input id="wf-d" type="date" value="'+mx+'" min="'+d.week+'" max="'+mx+'"></div>'+
+      '<div class="fld"><label for="wf-p">Проєкт (необовʼязково)</label><input id="wf-p" type="text" maxlength="80" list="wk-projs" placeholder="Без проєкту" autocomplete="off"><datalist id="wk-projs">'+d.projects.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div>'+
+      '<div class="fld"><label for="wf-x">Опис (необовʼязково)</label><textarea id="wf-x" rows="3" maxlength="2000" placeholder="Посилання, деталі"></textarea></div>'+
+      '<p class="hint">Задача одразу зʼявиться виконаною (зеленою) у твоєму тижні. Можна внести зроблене з понеділка цього тижня.</p><p class="err" id="wf-err" hidden></p>'+
+      '<div class="acts"><button class="btn pri" data-wpsave="done">Зберегти як виконане</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
+    setTimeout(function(){var i=$('#wf-t');if(i)i.focus()},50);
+  }
+  function wkTaskForm(d){
     var fri=wkAdd(d.week,4),today=wkIso(new Date()),mn=d.week>today?d.week:today;
     openSheet('<h2>Нова задача</h2><div class="form">'+
       '<div class="fld"><label for="wf-t">Що зробити</label><input id="wf-t" type="text" maxlength="300" placeholder="Наприклад: звіт для Норвегії"></div>'+
@@ -1931,14 +1952,17 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     wkPost('/api/task/comment',{id:id,text:txt}).then(function(r){b.disabled=false;if(r.ok)add();toast(r.note||'Готово')}).catch(function(){b.disabled=false;toast('Немає звʼязку')});
   }
   function wkSave(b){
-    var d=WK.data,t=($('#wf-t').value||'').trim(),err=$('#wf-err');
-    if(!t){err.textContent='Напишіть, що зробити.';err.hidden=false;return}
-    var asg=$$('#box [data-wpwhoa]').filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return +x.dataset.wpwhoa});
+    var d=WK.form||WK.data,done=b.dataset.wpsave==='done',t=($('#wf-t').value||'').trim(),err=$('#wf-err');
+    if(!t){err.textContent=done?'Напишіть, що зроблено.':'Напишіть, що зробити.';err.hidden=false;return}
+    var asg=done?[d.me]:$$('#box [data-wpwhoa]').filter(function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return +x.dataset.wpwhoa});
     if(!asg.length){err.textContent='Оберіть, кому задача.';err.hidden=false;return}
-    var body={title:t,project:($('#wf-p').value||'').trim(),deadline:$('#wf-d').value,due:($('#wf-h').value||''),week:d.week,assignees:asg,desc:($('#wf-x').value||'').trim(),tags:wkTagsVal()};
-    if(!LIVE){(asg.length?asg:[d.me]).forEach(function(aid){var me=d.people.filter(function(p){return p.id===aid})[0];if(me)me.tasks.push({id:'n'+Date.now(),title:t,project:body.project||'Без проєкту',status:'plan',deadline:body.deadline,desc:body.desc,tags:body.tags,copy_count:0,mine:aid===d.me,edit:true,own:true,change:true})});closeSheet();wkRender();toast('Додано в тиждень');return}
+    var dl=$('#wf-d').value;
+    if(done&&(!dl||dl<d.week||dl>wkIso(new Date()))){err.textContent='Оберіть день цього тижня, не пізніше сьогодні.';err.hidden=false;return}
+    var body={title:t,project:($('#wf-p').value||'').trim(),deadline:dl,due:($('#wf-h')?$('#wf-h').value:''),week:d.week,assignees:asg,desc:($('#wf-x').value||'').trim(),tags:done?[]:wkTagsVal()};
+    if(done) body.done=true;
+    if(!LIVE){(asg.length?asg:[d.me]).forEach(function(aid){var me=d.people.filter(function(p){return p.id===aid})[0];if(me)me.tasks.push({id:'n'+Date.now(),title:t,project:body.project||'Без проєкту',status:done?'done':'plan',deadline:body.deadline,desc:body.desc,tags:body.tags,copy_count:0,mine:aid===d.me,edit:true,own:true,change:true})});closeSheet();if(WK.data)wkRender();toast(done?'Додано як виконану':'Додано в тиждень');return}
     b.disabled=true;
-    wkPost('/api/week/add',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}closeSheet();toast(r.note||'Додано');wkLoad()}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
+    wkPost('/api/week/add',body).then(function(r){b.disabled=false;if(!r.ok){err.textContent=r.note||'Не вдалося зберегти.';err.hidden=false;return}closeSheet();toast(r.note||'Додано');if(WK.who==='mine')WK.mine=null;if(WK.data)wkLoad();xReload()}).catch(function(){b.disabled=false;err.textContent='Немає звʼязку. Спробуйте ще раз.';err.hidden=false});
   }
   function wkFind(id){var d=WK.mode==='month'&&WK.month?null:WK.data,all=(WK.mine||[]).slice();(d?[d]:(WK.month?WK.month.weeks:[])).forEach(function(w){w.people.forEach(function(p){p.tasks.concat(p.carry||[]).forEach(function(t){all.push(t)})})});all=all.concat(xCards());return all.filter(function(t){return t.id===id})[0]}
   /* Та сама задача буває водночас у «Тижні», на «Головній» і в «Команді» (різні обʼєкти з одним id): статус міняємо в усіх копіях */
@@ -2060,7 +2084,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       if(a3[0]==='wk')works();else exps();}
     else if(b.dataset.fall){var f4=FS[b.dataset.fall];f4.m=f4.m?'':curM(0);if(b.dataset.fall==='wk')works();else exps();}
     else if(b.dataset.fq){var a2=b.dataset.fq.split('|');FS[a2[0]].m=a2[1]==='all'?'':a2[1];if(a2[0]==='wk')works();else exps();}
-    else if(b.dataset.wknew){wkForm();}
+    else if(b.dataset.wknew){wkForm(b.dataset.wknew==='done');}
     else if(b.dataset.wp!==undefined||b.dataset.wt!==undefined){var g=b.parentNode;g.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});}
     else if(b.dataset.wksave){var pp=document.querySelector('#f-wp [aria-pressed="true"]'),tt2=document.querySelector('#f-wt [aria-pressed="true"]'),fe3=$('#f-err');
       if(!pp||!tt2){fe3.textContent='Оберіть проєкт і що саме зроблено.';fe3.hidden=false;return}
