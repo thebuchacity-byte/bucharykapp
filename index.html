@@ -1840,7 +1840,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var today=wkIso(new Date()),sun=wkAdd(d.week,6),mx=today<sun?today:sun;
     openSheet('<h2>Що я зробив(ла)</h2><div class="form">'+
       '<div class="fld"><label for="wf-t">Що зроблено</label><input id="wf-t" type="text" maxlength="300" placeholder="Наприклад: змонтувала відео про ВПО"></div>'+
-      '<div class="fld"><label for="wf-d">Коли зроблено</label><input id="wf-d" type="date" value="'+mx+'" min="'+d.week+'" max="'+mx+'"></div>'+
+      '<div class="fld wk-2"><div><label for="wf-d">Коли зроблено</label><input id="wf-d" type="date" value="'+mx+'" min="'+d.week+'" max="'+mx+'"></div><div><label for="f-qty">Кількість</label><input id="f-qty" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>'+
       '<div class="fld"><label for="wf-p">Проєкт (необовʼязково)</label><input id="wf-p" type="text" maxlength="80" list="wk-projs" placeholder="Без проєкту" autocomplete="off"><datalist id="wk-projs">'+d.projects.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div>'+
       '<div class="fld"><label for="wf-x">Опис (необовʼязково)</label><textarea id="wf-x" rows="3" maxlength="2000" placeholder="Посилання, деталі"></textarea></div>'+wkWorkBlock()+
       '<p class="hint">Задача одразу зʼявиться виконаною (зеленою) у твоєму тижні. Можна внести зроблене з понеділка цього тижня. Тип роботи додає запис і в облік «Роботи».</p><p class="err" id="wf-err" hidden></p>'+
@@ -1852,8 +1852,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var W=D.wk||{};if(!W.projects||!W.projects.length||!W.types||!W.types.length)return '';
     function chips(arr,key,sel){return arr.map(function(x){return '<button type="button" class="chip" data-'+key+'="'+esc(x)+'" aria-pressed="'+(x===sel)+'">'+esc(x||'Ні')+'</button>'}).join('')}
     return '<div class="fld"><label>Тип роботи для обліку (необовʼязково)</label><div class="chips" id="f-wt">'+chips([''].concat(W.types),'wt','')+'</div></div>'+
-      '<div id="f-wbox" hidden>'+(W.projects.length>1?'<div class="fld"><label>Проєкт для обліку</label><div class="chips" id="f-wp">'+chips(W.projects,'wp','')+'</div></div>':'<div class="chips" id="f-wp" hidden>'+chips(W.projects,'wp',W.projects[0])+'</div>')+
-      '<div class="fld"><label for="f-qty">Кількість</label><input id="f-qty" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>';
+      '<div id="f-wbox" hidden>'+(W.projects.length>1?'<div class="fld"><label>Проєкт для обліку</label><div class="chips" id="f-wp">'+chips(W.projects,'wp','')+'</div></div>':'<div class="chips" id="f-wp" hidden>'+chips(W.projects,'wp',W.projects[0])+'</div>')+'</div>';
   }
   function wkWorkVal(){
     var t=document.querySelector('#f-wt [aria-pressed="true"]');if(!t||!t.dataset.wt)return null;
@@ -1958,7 +1957,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var dl=$('#wf-d').value;
     if(done&&(!dl||dl<d.week||dl>wkIso(new Date()))){err.textContent='Оберіть день цього тижня, не пізніше сьогодні.';err.hidden=false;return}
     var body={title:t,project:($('#wf-p').value||'').trim(),deadline:dl,due:($('#wf-h')?$('#wf-h').value:''),week:d.week,assignees:asg,desc:($('#wf-x').value||'').trim(),tags:done?[]:wkTagsVal()};
-    var wv=done?wkWorkVal():null;
+    var wv=done?wkWorkVal():null,qn=done?Math.max(1,Math.min(50,parseInt(($('#f-qty')||{}).value,10)||1)):1;
+    if(done&&qn>1) body.title=t+' × '+qn;
     if(wv&&!wv.project){err.textContent='Оберіть проєкт для обліку роботи.';err.hidden=false;return}
     if(wv&&!body.project) body.project=wv.project;
     if(done) body.done=true;
