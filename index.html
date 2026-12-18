@@ -30,21 +30,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .demo{font-family:var(--mono);font-size:11px;background:var(--accent-soft);color:var(--accent);padding:4px 8px;border-radius:4px;white-space:nowrap}
 main{flex:1;padding:4px 16px 96px;display:flex;flex-direction:column;gap:16px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .in{max-width:560px;margin:0 auto;display:flex}
-nav button{flex:1;min-width:0;background:none;border:0;color:var(--muted);font:500 11px var(--font);padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+/* меню внизу: один ряд, що гортається пальцем, як слайдер */
+nav .in,body.ceo nav .in{max-width:560px;margin:0 auto;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+nav .in::-webkit-scrollbar{display:none}
+nav button,body.ceo nav button{flex:0 0 auto;min-width:72px;background:none;border:0;color:var(--muted);font:500 11px var(--font);padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;scroll-snap-align:start}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected="true"]{color:var(--accent)}
-body.ceo nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-body.ceo nav button{flex:none;padding:7px 2px 8px;gap:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ceo nav button svg{width:20px;height:20px}
-body.ceo main{padding-bottom:124px}
-body.ceo .toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
-/* більше 8 вкладок: два ряди, як у керівника */
-body.nav2 nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-body.nav2 nav button{flex:none;padding:7px 2px 8px;gap:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.nav2 nav button svg{width:20px;height:20px}
-body.nav2 main{padding-bottom:124px}
-body.nav2 .toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 .tiles:empty{display:none}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:12px 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--fg);font:600 13px var(--font);cursor:pointer}
@@ -346,16 +337,16 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   body{font-size:15px}
   #app{max-width:none;margin:0;display:block}
   nav{top:0;bottom:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--line);padding:122px 12px 16px;overflow-y:auto}
-  nav .in,body.ceo nav .in,body.nav2 nav .in{max-width:none;display:flex;flex-direction:column;gap:2px}
-  nav button,body.ceo nav button,body.nav2 nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
-  nav button svg,body.ceo nav button svg,body.nav2 nav button svg{width:20px;height:20px;flex:none}
+  nav .in,body.ceo nav .in{max-width:none;display:flex;flex-direction:column;gap:2px}
+  nav button,body.ceo nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;white-space:nowrap}
+  nav button svg,body.ceo nav button svg{width:20px;height:20px;flex:none}
   nav button:hover{background:var(--line);color:var(--fg)}
   nav button[aria-selected="true"]{background:var(--accent-soft)}
   header{position:fixed;top:0;left:0;width:232px;height:118px;box-sizing:border-box;z-index:5;padding:18px 16px 10px 24px;flex-direction:column;align-items:flex-start;gap:10px}
-  main,body.ceo main,body.nav2 main{margin-left:232px;padding:28px 40px 48px;max-width:1240px}
+  main,body.ceo main{margin-left:232px;padding:28px 40px 48px;max-width:1240px}
   .sheet{align-items:center}
   .sheet .box{max-width:640px;border-radius:16px;max-height:88%;padding:22px 24px}
-  .toast,body.ceo .toast,body.nav2 .toast{left:232px;bottom:24px;max-width:480px}
+  .toast,body.ceo .toast{left:232px;bottom:24px;max-width:480px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   /* календар: місяць зліва (не прокручується), події справа */
   #cal{display:grid!important;grid-template-columns:minmax(320px,400px) 1fr;gap:32px;align-items:start}
@@ -368,7 +359,7 @@ h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-sp
   .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
   #metric{max-width:440px}
 }
-@media (min-width:1400px){main,body.ceo main,body.nav2 main{max-width:1400px}}
+@media (min-width:1400px){main,body.ceo main{max-width:1400px}}
 .logout{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px var(--font);padding:4px 10px;border-radius:6px;cursor:pointer}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}
 #login[hidden]{display:none}
@@ -1593,8 +1584,6 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     if(LIVE) ckApi('/api/checklist/reset',{key:key}).catch(function(){toast('Не вдалося скинути. Спробуйте ще раз.');ckLoad()});
   }
   /* ---------- Проєкти: випуски з власною копією чекліста (етапи, відповідальні, хто відмітив) ---------- */
-  function navFit(){var n=$$('nav button').filter(function(b){return !b.hidden}).length;document.body.classList.toggle('nav2',n>8)}
-  navFit();try{new MutationObserver(navFit).observe($('nav .in'),{attributes:true,subtree:true,attributeFilter:['hidden']})}catch(e){}
   var PJ={d:null,open:'',mode:'all',busy:false,showDone:false};
   function pjIso(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function pjDemo(){
@@ -2285,6 +2274,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     st.view=v;
     tilesBuild();
     $$('nav button').forEach(function(x){x.setAttribute('aria-selected',x.dataset.v===v)});
+    var nb=$('nav button[data-v="'+v+'"]'),ni=$('nav .in');if(nb&&ni&&ni.scrollWidth>ni.clientWidth){var l=nb.offsetLeft-ni.offsetLeft;if(l<ni.scrollLeft||l+nb.offsetWidth>ni.scrollLeft+ni.clientWidth)ni.scrollTo({left:l-(ni.clientWidth-nb.offsetWidth)/2,behavior:'smooth'})}
     ['home','stats','cal','week','pj','team','exp','wk','ck','shop','grants'].forEach(function(n){$('#v-'+n).hidden=n!==v});
     if(v==='ck') ckShow();
     if(v==='pj') pjShow();
