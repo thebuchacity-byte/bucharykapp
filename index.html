@@ -1656,6 +1656,8 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     r.format=r.format||'інше';r.project=r.project||'';r.plan=r.plan||'';
     return r;
   }
+  /* подія (шаблони «Подія …»): дата проведення, а не виходу */
+  function pjEvent(type){return /^подія/i.test(type||'')}
   function pjReady(r){return r.status==='завершено'||(r.total>0&&r.done===r.total)}
   function pjShow(force){
     if(PJ.d&&!force) pjRender();
@@ -1705,7 +1707,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function pjCard(r,tag){
     var mine=r.items.filter(pjMine).length;
     return '<button class="pj-card" data-pjopen="'+esc(r.id)+'"><span class="pj-t"><b>'+(PJ_ICON[r.format]||'')+' '+esc(r.title)+'</b>'+(mine&&r.status==='активний'?'<span class="pj-mine">мої: '+mine+'</span>':'')+'</span>'+
-      '<span class="pj-m">'+esc(r.type)+(r.plan?' · '+esc(r.plan):'')+(r.date?' · вихід '+esc(pjDate(r.date)):'')+(tag?' <span class="pj-x">'+esc(tag)+'</span>':'')+'</span>'+
+      '<span class="pj-m">'+esc(r.type)+(r.plan?' · '+esc(r.plan):'')+(r.date?(pjEvent(r.type)?' · ':' · вихід ')+esc(pjDate(r.date)):'')+(tag?' <span class="pj-x">'+esc(tag)+'</span>':'')+'</span>'+
       (r.total?'<span class="pj-s"><span>'+(r.status==='завершено'?'Завершено':r.stage?esc(r.stage):'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></span>'+pjBar(r.done,r.total):'<span class="pj-s"><span>'+(r.status==='завершено'?'Готово':'Без чекліста, в роботі')+'</span></span>')+'</button>';
   }
   function pjRender(){
@@ -1769,7 +1771,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var pn=r.project||PJ_NOPROJ;
     var h='<button class="ck-back" data-pjtoproj="'+esc(pn)+'">← '+esc(pn)+'</button>'+
       '<div class="pj-head"><h2>'+(PJ_ICON[r.format]||'')+' '+esc(r.title)+'</h2><button class="btn" data-pjrel="'+esc(r.id)+'">Змінити</button></div>'+
-      '<p class="pj-m" style="margin:0">'+esc(r.type)+(r.plan?' · '+esc(r.plan):' · понад план')+(r.date?' · вихід '+esc(pjDate(r.date)):' · дату виходу не задано')+(r.status==='завершено'?' · завершено':'')+'</p>';
+      '<p class="pj-m" style="margin:0">'+esc(r.type)+(r.plan?' · '+esc(r.plan):' · понад план')+(r.date?(pjEvent(r.type)?' · ':' · вихід ')+esc(pjDate(r.date)):pjEvent(r.type)?' · дату події не задано':' · дату виходу не задано')+(r.status==='завершено'?' · завершено':'')+'</p>';
     if(r.total) h+='<div class="pj-s" style="margin-top:8px"><span>'+(r.stage?'Етап: <b>'+esc(r.stage)+'</b>':'Усе відмічено')+'</span><span>'+r.done+'/'+r.total+'</span></div>'+pjBar(r.done,r.total)+
       '<div class="pj-stg">'+r.stages.map(function(s){var its=r.items.filter(function(x){return x.stage===s}),d=its.filter(function(x){return x.done}).length;
         return '<span class="'+(d===its.length?'ok':s===r.stage?'cur':'')+'">'+esc(s)+' '+d+'/'+its.length+'</span>'}).join('')+'</div>';
@@ -1842,7 +1844,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
       '<div class="fld" id="pn-planbox"><label for="pn-plan">У рахунок плану</label><select id="pn-plan"></select></div>'+
       '<div class="fld"><label for="pn-title">Назва</label><input id="pn-title" type="text" maxlength="120" placeholder="Напр.: ВПО 3 або Подкаст 12"></div>'+
       '<div class="fld"><label for="pn-count">Скільки створити</label><select id="pn-count">'+[1,2,3,4,5,6,8,10].map(function(n){return '<option>'+n+'</option>'}).join('')+'</select><p class="hint" id="pn-hint"></p></div>'+
-      '<div class="fld"><label for="pn-date">Дата виходу (необовʼязково)</label><input id="pn-date" type="date"></div>'+
+      '<div class="fld"><label for="pn-date" id="pn-datelb">Дата виходу (необовʼязково)</label><input id="pn-date" type="date"></div>'+
       '<div id="pn-rolebox"><h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><div id="pn-roles" class="form"></div></div>'+
       '<p class="err" id="pn-err" hidden></p><div class="acts"><button class="btn pri" id="pn-ok" data-pjcreate="1">Створити</button><button class="btn" data-sub="cancel">Скасувати</button></div></div>');
     pjNewSync(true);
@@ -1850,17 +1852,24 @@ body.login nav,body.login header,body.login main{visibility:hidden}
   function pjNewSync(full){
     var tn=$('#pn-type').value,t=(PJ.d.types||[]).filter(function(x){return x.name===tn})[0],p=pjProj($('#pn-proj').value);
     $('#pn-fmtbox').hidden=!!t;
+    $('#pn-datelb').textContent=(pjEvent(tn)?'Дата події':'Дата виходу')+' (необовʼязково)';
     if(full){
       var lines=(p&&p.plan)||[];
       $('#pn-plan').innerHTML=lines.map(function(l){return '<option value="'+esc(l.name)+'">'+esc(l.name)+(l.count?' (план '+l.count+')':'')+'</option>'}).join('')+'<option value="">Понад план</option>';
       $('#pn-planbox').hidden=!lines.length;
+    }
+    /* подія не рахується як відео чи стаття: беремо рядок плану про подію або «Понад план» */
+    if(full||PJ.newType!==tn){
+      if(pjEvent(tn)){var evl=((p&&p.plan)||[]).filter(function(l){return /поді|захід|заход|зустріч|показ/i.test(l.name)})[0];$('#pn-plan').value=evl?evl.name:''}
+      else if(pjEvent(PJ.newType))$('#pn-plan').selectedIndex=0;
+      PJ.newType=tn;
     }
     var roles={};[PJ.d.role_defaults||{},(t&&t.roles)||{},(p&&p.roles)||{}].forEach(function(o){Object.keys(o).forEach(function(k){roles[k]=o[k]})});
     var cur=pjReadRoles();Object.keys(cur).forEach(function(k){roles[k]=cur[k]});
     var rf=t?pjRoleFields(t.labels,roles):'';$('#pn-roles').innerHTML=rf;$('#pn-rolebox').hidden=!rf;
     var n=+$('#pn-count').value,tt=($('#pn-title').value||tn).trim(),m=/^(.*?)(\d+)\s*$/.exec(tt),names=[];
     for(var k=0;k<n;k++)names.push(n===1?tt:m?m[1]+(+m[2]+k):tt+' '+(k+1));
-    $('#pn-hint').textContent=n>1?'Буде: '+names.join(', ')+'. Дата виходу — для першого.':'';
+    $('#pn-hint').textContent=n>1?'Буде: '+names.join(', ')+'. Дата — для першого.':'';
   }
   function pjCreate(){
     var tn=$('#pn-type').value,t=(PJ.d.types||[]).filter(function(x){return x.name===tn})[0];
@@ -1914,7 +1923,7 @@ body.login nav,body.login header,body.login main{visibility:hidden}
     var folders=pjFolders().filter(function(x){return x.name!==PJ_NOPROJ}).map(function(x){return x.name});
     openSheet('<h2>'+esc(r.title)+'</h2><div class="form">'+
       '<div class="fld"><label for="pe-title">Назва</label><input id="pe-title" type="text" maxlength="120" value="'+esc(r.title)+'"></div>'+
-      '<div class="fld"><label for="pe-date">Дата виходу</label><input id="pe-date" type="date" value="'+esc(r.date)+'"></div>'+
+      '<div class="fld"><label for="pe-date">'+(pjEvent(r.type)?'Дата події':'Дата виходу')+'</label><input id="pe-date" type="date" value="'+esc(r.date)+'"></div>'+
       '<div class="fld"><label for="pe-proj">Проєкт</label><select id="pe-proj">'+folders.map(function(n){return '<option'+(n===r.project?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value=""'+(!r.project?' selected':'')+'>'+PJ_NOPROJ+'</option></select></div>'+
       (lines.length?'<div class="fld"><label for="pe-plan">У рахунок плану</label><select id="pe-plan">'+lines.map(function(l){return '<option'+(l.name===r.plan?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'<option value=""'+(!r.plan?' selected':'')+'>Понад план</option></select></div>':'')+
       (labels.length?'<h3 class="ck-sec" style="margin:4px 0 0">Хто відповідає</h3><div class="form">'+pjRoleFields(labels,(function(){var m={},pr=((p||{}).roles)||{};Object.keys(pr).forEach(function(k){m[k]=pr[k]});Object.keys(r.roles||{}).forEach(function(k){m[k]=r.roles[k]});return m})())+'</div>':'')+
